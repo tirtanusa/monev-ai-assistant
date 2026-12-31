@@ -35,11 +35,21 @@
  */
 
 /**
+ * @typedef {Object} LastDraft
+ * @property {AttendanceType} attendanceType
+ * @property {string} rawInput
+ * @property {GeneratedReport | null} result
+ * @property {{ type: 'success' | 'warning', text: string } | null} fillNotice
+ * @property {string} updatedAt
+ */
+
+/**
  * @typedef {Object} StorageSchema
  * @property {string} geminiApiKey - Gemini API Key milik pengguna (BYOK)
  * @property {UserProfile} profile - Profil magang pengguna
  * @property {LogEntry[]} recentLogs - Maksimal 5 riwayat generate terakhir
  * @property {boolean} hasSeenOnboarding - Penanda apakah layar intro sudah dilewati
+ * @property {LastDraft | null} lastDraft - Hasil generate terakhir agar tidak hilang saat popup tertutup
  */
 
 /**
@@ -77,6 +87,7 @@ export const STORAGE_KEYS = Object.freeze({
   PROFILE: 'profile',
   RECENT_LOGS: 'recentLogs',
   HAS_SEEN_ONBOARDING: 'hasSeenOnboarding',
+  LAST_DRAFT: 'lastDraft',
 });
 
 /** @type {UserProfile} */

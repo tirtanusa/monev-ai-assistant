@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { History, Settings, Sparkles, Loader2 } from 'lucide-react';
+import { History, Settings, Sparkles, Loader2, PanelRightOpen } from 'lucide-react';
 import {
   appendRecentLog,
+  clearLastDraft,
   clearRecentLogs,
   getStorageState,
   markOnboardingSeen,
+  saveLastDraft,
   saveSettings,
 } from '../services/storage.js';
 import { generateMonevReport } from '../services/gemini.js';
@@ -71,6 +73,8 @@ export default function App() {
   const [result, setResult] = useState(/** @type {import('../types/index.js').GeneratedReport | null} */ (null));
   const [fillNotice, setFillNotice] = useState(null);
 
+  const isSidePanel = new URLSearchParams(window.location.search).get('mode') === 'sidepanel';
+
   const activeAttendanceMeta = ATTENDANCE_OPTIONS.find((o) => o.value === attendanceType)
     || ATTENDANCE_OPTIONS[0];
 
@@ -91,6 +95,13 @@ export default function App() {
         setApiKey(state.geminiApiKey);
         setProfile(state.profile);
         setRecentLogs(state.recentLogs);
+
+        if (state.lastDraft?.result) {
+          setAttendanceType(state.lastDraft.attendanceType || ATTENDANCE_TYPES.HADIR);
+          setRawInput(state.lastDraft.rawInput || '');
+          setResult(state.lastDraft.result);
+          setFillNotice(state.lastDraft.fillNotice || null);
+        }
 
         if (!state.geminiApiKey) {
           setView(state.hasSeenOnboarding ? 'settings' : 'onboarding');
@@ -167,25 +178,33 @@ export default function App() {
       });
       setRecentLogs(updatedLogs);
 
+      let notice;
       if (isMonevTab && activeTab?.id) {
         const response = await sendFillMessage(activeTab.id, generated);
-        if (response?.ok) {
-          setFillNotice({
-            type: 'success',
-            text: response.message || 'Form berhasil diisi! Silakan cek ulang dan klik Submit di halaman Monev.',
-          });
-        } else {
-          setFillNotice({
-            type: 'warning',
-            text: response?.message || 'Form tidak ditemukan di halaman ini. Gunakan tombol Copy manual di bawah.',
-          });
-        }
+        notice = response?.ok
+          ? {
+              type: 'success',
+              text: response.message || 'Form berhasil diisi! Silakan cek ulang dan klik Submit di halaman Monev.',
+            }
+          : {
+              type: 'warning',
+              text: response?.message || 'Form tidak ditemukan di halaman ini. Gunakan tombol Copy manual di bawah.',
+            };
       } else {
-        setFillNotice({
+        notice = {
           type: 'warning',
           text: 'Tab aktif bukan halaman Monev. Gunakan tombol Copy di bawah untuk menempel manual.',
-        });
+        };
       }
+
+      setFillNotice(notice);
+      await saveLastDraft({
+        attendanceType,
+        rawInput: rawInput.trim(),
+        result: generated,
+        fillNotice: notice,
+        updatedAt: new Date().toISOString(),
+      });
     } catch (err) {
       setError(err?.message || 'Gagal menghasilkan laporan.');
     } finally {
@@ -193,24 +212,58 @@ export default function App() {
     }
   }
 
-  function handleSelectHistoryLog(log) {
+  async function handleSelectHistoryLog(log) {
     const type = log.attendanceType || ATTENDANCE_TYPES.HADIR;
-    setAttendanceType(type);
-    setResult(
-      type === ATTENDANCE_TYPES.TIDAK_HADIR
-        ? { attendanceType: type, keterangan: log.keterangan || '' }
-        : {
-            attendanceType: type,
-            uraian_aktivitas: log.uraianAktivitas || '',
-            pembelajaran: log.pembelajaran || '',
-            kendala: log.kendala || '',
-          }
-    );
-    setFillNotice({
+    const restoredResult = type === ATTENDANCE_TYPES.TIDAK_HADIR
+      ? { attendanceType: type, keterangan: log.keterangan || '' }
+      : {
+          attendanceType: type,
+          uraian_aktivitas: log.uraianAktivitas || '',
+          pembelajaran: log.pembelajaran || '',
+          kendala: log.kendala || '',
+        };
+    const notice = {
       type: 'warning',
       text: `Menampilkan riwayat tanggal ${log.date}. Klik Copy pada tiap bagian jika ingin menyalin ulang.`,
+    };
+
+    setAttendanceType(type);
+    setRawInput(log.rawInput || '');
+    setResult(restoredResult);
+    setFillNotice(notice);
+    await saveLastDraft({
+      attendanceType: type,
+      rawInput: log.rawInput || '',
+      result: restoredResult,
+      fillNotice: notice,
+      updatedAt: new Date().toISOString(),
     });
     setView('generator');
+  }
+
+  async function handleResetDraft() {
+    setRawInput('');
+    setResult(null);
+    setFillNotice(null);
+    setError('');
+    await clearLastDraft();
+  }
+
+  async function handleOpenSidePanel() {
+    if (!chrome.sidePanel?.open) return;
+    try {
+      let windowId = activeTab?.windowId;
+      if (!windowId) {
+        const currentWin = await chrome.windows.getCurrent();
+        windowId = currentWin?.id;
+      }
+      if (windowId) {
+        await chrome.sidePanel.open({ windowId });
+        window.close();
+      }
+    } catch {
+      // Abaikan jika browser menolak membuka sidePanel
+    }
   }
 
   async function handleClearHistory() {
@@ -264,6 +317,17 @@ export default function App() {
           </p>
         </div>
         <div className="flex items-center gap-1">
+          {!isSidePanel && (
+            <button
+              type="button"
+              onClick={handleOpenSidePanel}
+              className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-200/70 cursor-pointer"
+              title="Buka di Side Panel (tetap terbuka saat klik luar)"
+              aria-label="Buka di Side Panel"
+            >
+              <PanelRightOpen className="h-4 w-4" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setView('history')}
@@ -367,7 +431,7 @@ export default function App() {
         </button>
       </form>
 
-      {result && <ResultCard report={result} fillNotice={fillNotice} />}
+      {result && <ResultCard report={result} fillNotice={fillNotice} onReset={handleResetDraft} />}
     </div>
   );
 }

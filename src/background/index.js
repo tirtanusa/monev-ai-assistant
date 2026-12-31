@@ -1,10 +1,10 @@
 /**
- * Background Service Worker untuk mengatur perilaku Side Panel.
- * Membuka Side Panel langsung saat ikon ekstensi di toolbar diklik.
+ * Background Service Worker untuk konfigurasi awal ekstensi.
+ * Ikon toolbar membuka Popup secara default; Side Panel dibuka lewat tombol di Popup.
  */
 function configureSidePanel() {
   if (chrome.sidePanel?.setPanelBehavior) {
-    chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+    chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => {});
   }
 }
 

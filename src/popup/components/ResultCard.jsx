@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy, RotateCcw } from 'lucide-react';
 import { ATTENDANCE_TYPES, MIN_FIELD_LENGTH } from '../../types/index.js';
 import { FIELDS_BY_ATTENDANCE_UI } from '../constants.js';
 
@@ -8,10 +8,11 @@ import { FIELDS_BY_ATTENDANCE_UI } from '../constants.js';
  * dan tombol Copy per bagian sebagai fallback manual.
  * @param {{
  *   report: import('../../types/index.js').GeneratedReport,
- *   fillNotice?: { type: 'success' | 'warning', text: string } | null
+ *   fillNotice?: { type: 'success' | 'warning', text: string } | null,
+ *   onReset?: () => void
  * }} props
  */
-export default function ResultCard({ report, fillNotice }) {
+export default function ResultCard({ report, fillNotice, onReset }) {
   const [copiedKey, setCopiedKey] = useState('');
   const fields = FIELDS_BY_ATTENDANCE_UI[report.attendanceType || ATTENDANCE_TYPES.HADIR]
     || FIELDS_BY_ATTENDANCE_UI[ATTENDANCE_TYPES.HADIR];
@@ -84,6 +85,17 @@ export default function ResultCard({ report, fillNotice }) {
           </div>
         );
       })}
+
+      {onReset && (
+        <button
+          type="button"
+          onClick={onReset}
+          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-medium text-slate-600 transition hover:bg-slate-100 cursor-pointer"
+        >
+          <RotateCcw className="h-3 w-3" />
+          <span>Buat Baru / Bersihkan Hasil</span>
+        </button>
+      )}
     </div>
   );
 }

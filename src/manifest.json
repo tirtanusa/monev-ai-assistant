@@ -18,10 +18,11 @@
     "type": "module"
   },
   "action": {
-    "default_title": "Buka Monev Maganghub AI Assistant"
+    "default_popup": "src/popup/index.html",
+    "default_title": "Monev Maganghub AI Assistant"
   },
   "side_panel": {
-    "default_path": "src/popup/index.html"
+    "default_path": "src/popup/index.html?mode=sidepanel"
   },
   "content_scripts": [
     {

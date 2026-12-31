@@ -14,6 +14,7 @@ export async function getStorageState() {
     STORAGE_KEYS.PROFILE,
     STORAGE_KEYS.RECENT_LOGS,
     STORAGE_KEYS.HAS_SEEN_ONBOARDING,
+    STORAGE_KEYS.LAST_DRAFT,
   ]);
 
   const rawProfile = data[STORAGE_KEYS.PROFILE];
@@ -35,6 +36,7 @@ export async function getStorageState() {
     profile,
     recentLogs,
     hasSeenOnboarding: Boolean(data[STORAGE_KEYS.HAS_SEEN_ONBOARDING]),
+    lastDraft: data[STORAGE_KEYS.LAST_DRAFT] || null,
   };
 }
 
@@ -107,4 +109,23 @@ export async function clearRecentLogs() {
   await chrome.storage.local.set({
     [STORAGE_KEYS.RECENT_LOGS]: [],
   });
+}
+
+/**
+ * Menyimpan hasil generate terakhir agar tetap tampil saat Popup dibuka ulang.
+ * @param {import('../types/index.js').LastDraft} draft
+ * @returns {Promise<void>}
+ */
+export async function saveLastDraft(draft) {
+  await chrome.storage.local.set({
+    [STORAGE_KEYS.LAST_DRAFT]: draft,
+  });
+}
+
+/**
+ * Menghapus draft hasil terakhir.
+ * @returns {Promise<void>}
+ */
+export async function clearLastDraft() {
+  await chrome.storage.local.remove(STORAGE_KEYS.LAST_DRAFT);
 }
