@@ -103,3 +103,4 @@ Selector form berada terpusat di [src/content/selectors.js](./src/content/select
 - Gemini API Key hanya disimpan di `chrome.storage.local` dan dikirim langsung ke `https://generativelanguage.googleapis.com` melalui header `x-goog-api-key`.
 - Ekstensi tidak membaca atau menyimpan kredensial akun Kemnaker pengguna.
 - Ekstensi tidak pernah melakukan auto-submit.
+- Selengkapnya baca [PRIVACY.md](./PRIVACY.md).
