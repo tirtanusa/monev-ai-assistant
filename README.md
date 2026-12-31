@@ -14,15 +14,20 @@ Chrome Extension (Manifest V3) untuk membantu peserta magang merumuskan laporan 
 
 ---
 
-## Cara Install & Build (Chrome / Brave / Edge)
+## Cara Install (Pengguna Umum — Tanpa Coding/Build)
+1. Buka halaman [**Releases Terbaru**](https://github.com/tirtanusa/monev-ai-assistant/releases/latest) dan download file `monev-ai-assistant-v1.0.0.zip`.
+2. Ekstrak file `.zip` tersebut ke sebuah folder.
+3. Buka `chrome://extensions` (atau `brave://extensions` / `edge://extensions`).
+4. Aktifkan **Developer mode** di pojok kanan atas.
+5. Klik **Load unpacked** lalu pilih folder hasil ekstrak tadi.
+
+## Cara Install & Build (Untuk Developer)
 1. Install dependensi dan build:
    ```bash
    npm install
    npm run build
    ```
-2. Buka `chrome://extensions` (atau `brave://extensions` / `edge://extensions`).
-3. Aktifkan **Developer mode** di pojok kanan atas.
-4. Klik **Load unpacked** lalu pilih folder `dist/`.
+2. Buka `chrome://extensions` (atau `brave://extensions` / `edge://extensions`), aktifkan **Developer mode**, klik **Load unpacked**, lalu pilih folder `dist/`.
 
 ---
 
