@@ -23,10 +23,10 @@ Daftar task pengembangan MVP v1.0 berdasarkan [PRD.md](./PRD.md), [DESIGN.md](./
 - [x] Tangani error HTTP (`401`/`403`/`429`/network) dengan pesan Bahasa Indonesia yang jelas.
 
 ## Task 4: Content Script & DOM Injection (`monev.maganghub.kemnaker.go.id`)
-- [ ] Buat konfigurasi selector terpisah di `src/content/selectors.js` (berstatus configurable/TBD sampai diverifikasi di portal target).
-- [ ] Buat `src/content/index.js` untuk menerima pesan dari Popup, mengecek ketersediaan elemen form (`null` check), mengisi value melalui native setter + dispatch event `input` dan `change` (`bubbles: true`), serta mencentang checklist hanya jika `!checkbox.checked`.
-- [ ] Pastikan **tidak ada** auto-submit (dilarang memicu `.click()` tombol Submit atau `.submit()` form).
-- [ ] Kembalikan `{ ok: false, reason: 'FORM_NOT_FOUND' }` jika elemen form tidak ditemukan.
+- [x] Buat konfigurasi selector terpisah di `src/content/selectors.js` (berstatus configurable/TBD sampai diverifikasi di portal target).
+- [x] Buat `src/content/index.js` untuk menerima pesan dari Popup, mengecek ketersediaan elemen form (`null` check), mengisi value melalui native setter + dispatch event `input` dan `change` (`bubbles: true`), serta mencentang checklist hanya jika `!checkbox.checked`.
+- [x] Pastikan **tidak ada** auto-submit (dilarang memicu `.click()` tombol Submit atau `.submit()` form).
+- [x] Kembalikan `{ ok: false, reason: 'FORM_NOT_FOUND' }` jika elemen form tidak ditemukan.
 
 ## Task 5: Popup UI (Onboarding, Setup, Generator, Fallback Copy & Riwayat)
 - [ ] Bangun UI Popup (`380px`–`400px`) menggunakan React + Tailwind CSS berbahasa Indonesia.
