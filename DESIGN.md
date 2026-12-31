@@ -96,9 +96,11 @@ Setiap field output **wajib memiliki panjang minimal 100 karakter** (diinstruksi
 ### Target Host
 `https://monev.maganghub.kemnaker.go.id/*`
 
-### Strategi Pengisian Form (Pending DOM Inspection)
+### Strategi Pengisian Form (Vuetify 3 DOM)
 > [!NOTE]
-> Selector CSS spesifik pada halaman Monev (`textarea`, `input[type="checkbox"]`, dll.) masih berstatus **TBD** dan harus diverifikasi langsung melalui Chrome DevTools pada halaman form `monev.maganghub.kemnaker.go.id`.
+> Portal `monev.maganghub.kemnaker.go.id` menggunakan **Vuetify 3** (`textarea.v-field__input`, ID dinamis `input-v-*` tanpa atribut `name`). Selector utama dicocokkan melalui `placeholder` spesifik di `src/content/selectors.js`:
+> - Hadir: `"Tulis uraian aktivitas minimal 100 karakter"`, `"Tulis ilmu/pembelajaran yang diperoleh minimal 100 karakter"`, `"Tulis kendala/hambatan yang dialami minimal 100 karakter"`
+> - Tidak Hadir: `"Tulis alasan tidak hadir minimal 100 karakter"`
 
 Prinsip implementasi di Content Script:
 1. **Validasi Halaman:** Cek apakah elemen form target tersedia di DOM sebelum mengisi. Jika tidak ditemukan, kembalikan status `{ ok: false, reason: 'FORM_NOT_FOUND' }` ke Popup.
