@@ -1,61 +1,21 @@
 import { useEffect, useState } from 'react';
 import { History, Settings, Sparkles, Loader2, PanelRightOpen } from 'lucide-react';
 import {
-  appendRecentLog,
   clearLastDraft,
   clearRecentLogs,
   getStorageState,
   markOnboardingSeen,
+  saveGenerationState,
   saveLastDraft,
   saveLastView,
   saveSettings,
 } from '../services/storage.js';
-import { generateMonevReport } from '../services/gemini.js';
-import { ATTENDANCE_TYPES, DEFAULT_PROFILE, MESSAGE_TYPES } from '../types/index.js';
+import { ATTENDANCE_TYPES, DEFAULT_PROFILE, MESSAGE_TYPES, STORAGE_KEYS } from '../types/index.js';
 import { ATTENDANCE_OPTIONS, MONEV_HOST } from './constants.js';
 import OnboardingView from './components/OnboardingView.jsx';
 import SettingsView from './components/SettingsView.jsx';
 import ResultCard from './components/ResultCard.jsx';
 import HistoryDrawer from './components/HistoryDrawer.jsx';
-
-/**
- * Mengirim pesan pengisian form ke content script. Jika tab belum memiliki content script
- * (mis. dibuka sebelum ekstensi di-reload), suntikkan otomatis via `chrome.scripting` lalu coba lagi.
- * @param {number} tabId
- * @param {import('../types/index.js').GeneratedReport} payload
- * @returns {Promise<import('../types/index.js').FillFormResponse>}
- */
-async function sendFillMessage(tabId, payload) {
-  const message = { type: MESSAGE_TYPES.FILL_MONEV_FORM, payload };
-
-  try {
-    return await chrome.tabs.sendMessage(tabId, message);
-  } catch {
-    const contentFiles = chrome.runtime.getManifest().content_scripts?.[0]?.js || [];
-    if (contentFiles.length === 0) {
-      return {
-        ok: false,
-        reason: 'UNKNOWN_ERROR',
-        message: 'Content script tidak terdaftar di manifest. Gunakan tombol Copy manual.',
-      };
-    }
-
-    try {
-      await chrome.scripting.executeScript({
-        target: { tabId },
-        files: contentFiles,
-      });
-      await new Promise((r) => setTimeout(r, 80));
-      return await chrome.tabs.sendMessage(tabId, message);
-    } catch (err) {
-      return {
-        ok: false,
-        reason: 'UNKNOWN_ERROR',
-        message: `Halaman Monev belum siap menerima pesan (${err?.message || 'coba refresh halaman'}). Gunakan tombol Copy manual di bawah.`,
-      };
-    }
-  }
-}
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -104,6 +64,17 @@ export default function App() {
         setProfile(state.profile);
         setRecentLogs(state.recentLogs);
 
+        const genState = state.generationState;
+        if (genState?.status === 'generating') {
+          setGenerating(true);
+          setAttendanceType(genState.attendanceType || ATTENDANCE_TYPES.HADIR);
+          setRawInput(genState.rawInput || '');
+        } else if (genState?.status === 'error') {
+          setAttendanceType(genState.attendanceType || ATTENDANCE_TYPES.HADIR);
+          setRawInput(genState.rawInput || '');
+          setError(genState.error || 'Gagal menghasilkan laporan.');
+        }
+
         if (state.lastDraft?.result) {
           setAttendanceType(state.lastDraft.attendanceType || ATTENDANCE_TYPES.HADIR);
           setRawInput(state.lastDraft.rawInput || '');
@@ -133,13 +104,50 @@ export default function App() {
         syncActiveTab();
       }
     };
+    const handleStorageChanged = (changes, areaName) => {
+      if (areaName !== 'local') return;
+
+      if (changes[STORAGE_KEYS.GENERATION_STATE]) {
+        const nextGen = changes[STORAGE_KEYS.GENERATION_STATE].newValue;
+        if (nextGen?.status === 'generating') {
+          setGenerating(true);
+          setError('');
+        } else if (nextGen?.status === 'done') {
+          setGenerating(false);
+          setError('');
+        } else if (nextGen?.status === 'error') {
+          setGenerating(false);
+          setError(nextGen.error || 'Gagal menghasilkan laporan.');
+        } else if (nextGen?.status === 'idle') {
+          setGenerating(false);
+          setError('');
+        }
+      }
+
+      if (changes[STORAGE_KEYS.LAST_DRAFT]) {
+        const nextDraft = changes[STORAGE_KEYS.LAST_DRAFT].newValue;
+        if (nextDraft?.result) {
+          setResult(nextDraft.result);
+          setFillNotice(nextDraft.fillNotice || null);
+        }
+      }
+
+      if (changes[STORAGE_KEYS.RECENT_LOGS]) {
+        const nextLogs = changes[STORAGE_KEYS.RECENT_LOGS].newValue;
+        if (Array.isArray(nextLogs)) {
+          setRecentLogs(nextLogs);
+        }
+      }
+    };
 
     chrome.tabs.onActivated.addListener(handleTabActivated);
     chrome.tabs.onUpdated.addListener(handleTabUpdated);
+    chrome.storage.onChanged.addListener(handleStorageChanged);
 
     return () => {
       chrome.tabs.onActivated.removeListener(handleTabActivated);
       chrome.tabs.onUpdated.removeListener(handleTabUpdated);
+      chrome.storage.onChanged.removeListener(handleStorageChanged);
     };
   }, []);
 
@@ -168,57 +176,18 @@ export default function App() {
 
     setGenerating(true);
     try {
-      const generated = await generateMonevReport({
-        apiKey,
-        rawInput,
-        attendanceType,
-        profile,
-        recentLogs,
-      });
-
-      setResult(generated);
-
-      const updatedLogs = await appendRecentLog({
-        attendanceType,
-        rawInput: rawInput.trim(),
-        uraianAktivitas: generated.uraian_aktivitas || '',
-        pembelajaran: generated.pembelajaran || '',
-        kendala: generated.kendala || '',
-        keterangan: generated.keterangan || '',
-      });
-      setRecentLogs(updatedLogs);
-
-      let notice;
-      if (isMonevTab && activeTab?.id) {
-        const response = await sendFillMessage(activeTab.id, generated);
-        notice = response?.ok
-          ? {
-              type: 'success',
-              text: response.message || 'Form berhasil diisi! Silakan cek ulang dan klik Submit di halaman Monev.',
-            }
-          : {
-              type: 'warning',
-              text: response?.message || 'Form tidak ditemukan di halaman ini. Gunakan tombol Copy manual di bawah.',
-            };
-      } else {
-        notice = {
-          type: 'warning',
-          text: 'Tab aktif bukan halaman Monev. Gunakan tombol Copy di bawah untuk menempel manual.',
-        };
-      }
-
-      setFillNotice(notice);
-      await saveLastDraft({
-        attendanceType,
-        rawInput: rawInput.trim(),
-        result: generated,
-        fillNotice: notice,
-        updatedAt: new Date().toISOString(),
+      await chrome.runtime.sendMessage({
+        type: MESSAGE_TYPES.START_GENERATE,
+        payload: {
+          rawInput: rawInput.trim(),
+          attendanceType,
+          tabId: activeTab?.id || null,
+          isMonevTab,
+        },
       });
     } catch (err) {
-      setError(err?.message || 'Gagal menghasilkan laporan.');
-    } finally {
       setGenerating(false);
+      setError(err?.message || 'Gagal memulai proses generate di background.');
     }
   }
 
@@ -256,7 +225,21 @@ export default function App() {
     setResult(null);
     setFillNotice(null);
     setError('');
-    await clearLastDraft();
+    await Promise.all([
+      clearLastDraft(),
+      saveGenerationState({
+        status: 'idle',
+        attendanceType,
+        rawInput: '',
+        error: '',
+        updatedAt: new Date().toISOString(),
+      }),
+    ]);
+  }
+
+  async function handleClearHistory() {
+    await clearRecentLogs();
+    setRecentLogs([]);
   }
 
   async function handleOpenSidePanel() {
@@ -274,11 +257,6 @@ export default function App() {
     } catch {
       // Abaikan jika browser menolak membuka sidePanel
     }
-  }
-
-  async function handleClearHistory() {
-    await clearRecentLogs();
-    setRecentLogs([]);
   }
 
   if (loading) {

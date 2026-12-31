@@ -45,17 +45,27 @@
  */
 
 /**
+ * @typedef {Object} GenerationState
+ * @property {'idle' | 'generating' | 'done' | 'error'} status
+ * @property {AttendanceType} attendanceType
+ * @property {string} rawInput
+ * @property {string} [error]
+ * @property {string} updatedAt
+ */
+
+/**
  * @typedef {Object} StorageSchema
  * @property {string} geminiApiKey - Gemini API Key milik pengguna (BYOK)
  * @property {UserProfile} profile - Profil magang pengguna
  * @property {LogEntry[]} recentLogs - Maksimal 5 riwayat generate terakhir
  * @property {boolean} hasSeenOnboarding - Penanda apakah layar intro sudah dilewati
  * @property {LastDraft | null} lastDraft - Hasil generate terakhir agar tidak hilang saat popup tertutup
+ * @property {GenerationState | null} generationState - Status proses generate di background
  * @property {string} [lastView] - Halaman terakhir yang dibuka pengguna
  */
 
 /**
- * @typedef {'PING' | 'FILL_MONEV_FORM'} MessageType
+ * @typedef {'PING' | 'FILL_MONEV_FORM' | 'START_GENERATE'} MessageType
  */
 
 /**
@@ -90,6 +100,7 @@ export const STORAGE_KEYS = Object.freeze({
   RECENT_LOGS: 'recentLogs',
   HAS_SEEN_ONBOARDING: 'hasSeenOnboarding',
   LAST_DRAFT: 'lastDraft',
+  GENERATION_STATE: 'generationState',
   LAST_VIEW: 'lastView',
 });
 
@@ -104,4 +115,5 @@ export const DEFAULT_PROFILE = Object.freeze({
 export const MESSAGE_TYPES = Object.freeze({
   PING: 'PING',
   FILL_MONEV_FORM: 'FILL_MONEV_FORM',
+  START_GENERATE: 'START_GENERATE',
 });

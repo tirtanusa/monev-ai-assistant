@@ -15,6 +15,7 @@ export async function getStorageState() {
     STORAGE_KEYS.RECENT_LOGS,
     STORAGE_KEYS.HAS_SEEN_ONBOARDING,
     STORAGE_KEYS.LAST_DRAFT,
+    STORAGE_KEYS.GENERATION_STATE,
     STORAGE_KEYS.LAST_VIEW,
   ]);
 
@@ -41,6 +42,7 @@ export async function getStorageState() {
     recentLogs,
     hasSeenOnboarding: Boolean(data[STORAGE_KEYS.HAS_SEEN_ONBOARDING]),
     lastDraft: data[STORAGE_KEYS.LAST_DRAFT] || null,
+    generationState: data[STORAGE_KEYS.GENERATION_STATE] || null,
     lastView: typeof data[STORAGE_KEYS.LAST_VIEW] === 'string' ? data[STORAGE_KEYS.LAST_VIEW] : '',
   };
 }
@@ -144,5 +146,16 @@ export async function clearLastDraft() {
 export async function saveLastView(view) {
   await chrome.storage.local.set({
     [STORAGE_KEYS.LAST_VIEW]: view,
+  });
+}
+
+/**
+ * Menyimpan status proses generate di background agar bertahan saat popup ditutup.
+ * @param {import('../types/index.js').GenerationState} state
+ * @returns {Promise<void>}
+ */
+export async function saveGenerationState(state) {
+  await chrome.storage.local.set({
+    [STORAGE_KEYS.GENERATION_STATE]: state,
   });
 }
