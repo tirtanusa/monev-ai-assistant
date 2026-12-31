@@ -1,0 +1,40 @@
+{
+  "skills": {
+    "gemini-api-dev": {
+      "commit": "f4f25e3c8b55af599231b0a00f97dfd56d031cb2",
+      "computedHash": "5bc1314f484d47bcce05c7ad47a2f77709756a2bf57a93c663842306d78be429",
+      "skillPath": "skills/gemini-api-dev/SKILL.md",
+      "source": "google-gemini/gemini-skills",
+      "sourceType": "github"
+    },
+    "tailwind-design-system": {
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "computedHash": "c807f0c9619e8c389879f55846c2e395956f1073ab6d01a93fbb30b340015ab1",
+      "skillPath": "plugins/frontend-mobile-development/skills/tailwind-design-system/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "tailwindcss-advanced-components": {
+      "commit": "5a1b1123b9e50aa9a66a61005ca6fe012cc7442d",
+      "computedHash": "2df38177aa51b80db93887e0f9d05412b1608e4c0e5470eb91112779a8657a33",
+      "skillPath": "plugins/tailwindcss-master/skills/tailwindcss-advanced-components/SKILL.md",
+      "source": "JosiahSiegel/claude-plugin-marketplace",
+      "sourceType": "github"
+    },
+    "tailwindcss-advanced-design-systems": {
+      "commit": "5a1b1123b9e50aa9a66a61005ca6fe012cc7442d",
+      "computedHash": "54f6c2168bf7893364fec84d8b076e3ba90b838d07e73466f2e96703424d5041",
+      "skillPath": "plugins/tailwindcss-master/skills/tailwindcss-advanced-design-systems/SKILL.md",
+      "source": "JosiahSiegel/claude-plugin-marketplace",
+      "sourceType": "github"
+    },
+    "tailwindcss-advanced-layouts": {
+      "commit": "5a1b1123b9e50aa9a66a61005ca6fe012cc7442d",
+      "computedHash": "6ba028067c497c60f6963d84e91613031a1d5ca2e3c935ddc00ff4d3e406dedf",
+      "skillPath": "plugins/tailwindcss-master/skills/tailwindcss-advanced-layouts/SKILL.md",
+      "source": "JosiahSiegel/claude-plugin-marketplace",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
