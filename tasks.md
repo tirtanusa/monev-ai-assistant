@@ -28,9 +28,10 @@ Daftar task pengembangan MVP v1.0 berdasarkan [PRD.md](./PRD.md), [DESIGN.md](./
 - [ ] Pastikan **tidak ada** auto-submit (dilarang memicu `.click()` tombol Submit atau `.submit()` form).
 - [ ] Kembalikan `{ ok: false, reason: 'FORM_NOT_FOUND' }` jika elemen form tidak ditemukan.
 
-## Task 5: Popup UI (Setup, Generator, Fallback Copy & Riwayat)
+## Task 5: Popup UI (Onboarding, Setup, Generator, Fallback Copy & Riwayat)
 - [ ] Bangun UI Popup (`380px`–`400px`) menggunakan React + Tailwind CSS berbahasa Indonesia.
-- [ ] **Halaman Setup / Settings:** Input Gemini API Key (toggle show/hide + link Google AI Studio), Posisi/Divisi Magang, pilihan Gaya Bahasa (`Formal`, `Semi-Formal`, `Ringkas`), dan tombol **Simpan Pengaturan**.
+- [ ] **Layar Welcome / Onboarding (First-Time User):** Pengantar singkat 3 langkah cara kerja, jaminan privasi lokal, aturan *human-in-the-loop* (tanpa auto-submit), dan panduan pengisian Role & Division sebelum masuk ke Setup.
+- [ ] **Halaman Setup / Settings:** Input Gemini API Key (toggle show/hide + link Google AI Studio), input Posisi (`role`) & Divisi (`division`) dengan *preset quick-select chips*, pilihan Gaya Bahasa (`Formal`, `Semi-Formal`, `Ringkas`), dan tombol **Simpan Pengaturan**.
 - [ ] **Halaman Utama (Generator):** Status bar deteksi tab `monev.maganghub.kemnaker.go.id`, textarea input singkat, tombol **Generate & Isi Form** dengan loading state, serta *Result / Fallback Card* dengan tombol **Copy** per field.
 - [ ] **Riwayat Lokal:** Drawer/panel untuk melihat 3–5 hasil generate terakhir dan menyalin ulang jika diperlukan.
 

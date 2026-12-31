@@ -21,9 +21,10 @@
 ## 4. Scope Produk
 
 ### In-Scope (MVP v1.0)
-1. **Onboarding & Konfigurasi Lokal (BYOK):**
+1. **Onboarding / Introduction & Konfigurasi Lokal (BYOK):**
+   - Layar pengantar (*Welcome / Onboarding*) ringkas saat pertama kali dibuka: menjelaskan alur kerja (3 langkah), privasi penyimpanan lokal, dan aturan *human-in-the-loop* (tanpa auto-submit).
    - Input dan penyimpanan **Gemini API Key** milik pengguna sendiri secara lokal (`chrome.storage.local`).
-   - Pengaturan **Profil Magang**: Posisi/Divisi (mis. *Full-Stack Web Developer*) dan Gaya Bahasa (*Formal*, *Semi-Formal*, atau *Ringkas & To-the-point*).
+   - Pengaturan **Profil Magang**: Posisi/Role (mis. *Full-Stack Web Developer*) dan Divisi (mis. *Engineering / IT*) dilengkapi *preset chips* cepat (tetap bisa diketik bebas) serta panduan agar disesuaikan dengan posisi di akun Maganghub, plus Gaya Bahasa (*Formal*, *Semi-Formal*, atau *Ringkas & To-the-point*).
 2. **Input Aktivitas Harian & AI Generation:**
    - Textarea untuk menuliskan catatan singkat aktivitas hari ini.
    - Integrasi ke Gemini API dengan *Structured Output (JSON)* menghasilkan 3 field: `uraian_aktivitas`, `pembelajaran`, dan `kendala`.
@@ -45,12 +46,12 @@
 
 ## 5. Alur Pengguna (User Flow)
 
-### A. First-Time Setup
+### A. First-Time Setup & Onboarding
 1. Pengguna membuka `monev.maganghub.kemnaker.go.id` dan login seperti biasa.
 2. Pengguna mengklik ikon extension di toolbar Chrome.
-3. Karena belum ada API Key, Popup menampilkan halaman **Setup**:
+3. Karena belum ada API Key, Popup menampilkan layar **Welcome / Onboarding** singkat (alur kerja, privasi lokal, dan cara menentukan posisi/divisi magang) lalu berlanjut ke halaman **Setup**:
    - Input Gemini API Key (disertai panduan singkat mendapatkan key gratis di Google AI Studio).
-   - Input Posisi/Divisi Magang dan pilihan Gaya Bahasa.
+   - Input Posisi (`role`) & Divisi (`division`) Magang beserta *preset chips* cepat agar mudah dipilih, dan pilihan Gaya Bahasa.
 4. Pengguna klik **Simpan**.
 
 ### B. Pengisian Harian (Core Flow)

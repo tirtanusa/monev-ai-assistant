@@ -109,9 +109,13 @@ Prinsip implementasi di Content Script:
 
 Lebar: `380px`, tinggi fleksibel (`min-h-[420px]`, `max-h-[580px]`).
 
+### State 0: Layar Welcome / Onboarding (Khusus First-Time User)
+- Ditampilkan sekali saat `geminiApiKey` belum tersimpan (dengan tombol **Mulai Setup**).
+- Berisi ringkasan 3 langkah cara kerja (*Tulis poin → AI susun 3 kolom → Auto-fill aman tanpa auto-submit*), catatan privasi lokal, serta penjelasan singkat agar pengguna mengisi **Posisi** & **Divisi** sesuai posisi magang di Maganghub.
+
 ### State 1: Halaman Setup / Settings (Tab atau Gear Icon)
 - Input **Gemini API Key** (tipe password dengan toggle show/hide + link ke Google AI Studio).
-- Input **Posisi / Divisi Magang**.
+- Input **Posisi (`role`)** & **Divisi (`division`)** dilengkapi *quick-select preset chips* (mis. *Full-Stack Developer*, *UI/UX Designer*, *Data Analyst*, *Admin / Operasional*, *Marketing*) yang tetap bisa diedit bebas.
 - Pilihan **Gaya Bahasa** (3 pill/radio button: Formal, Semi-Formal, Ringkas).
 - Tombol **Simpan Pengaturan**.
 
