@@ -83,10 +83,12 @@ export async function appendRecentLog(entry) {
   const newEntry = {
     id: entry.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     date: entry.date || new Date().toISOString().slice(0, 10),
+    attendanceType: entry.attendanceType || 'hadir',
     rawInput: entry.rawInput,
-    uraianAktivitas: entry.uraianAktivitas,
-    pembelajaran: entry.pembelajaran,
-    kendala: entry.kendala,
+    uraianAktivitas: entry.uraianAktivitas || '',
+    pembelajaran: entry.pembelajaran || '',
+    kendala: entry.kendala || '',
+    keterangan: entry.keterangan || '',
   };
 
   const updated = [newEntry, ...recentLogs].slice(0, MAX_RECENT_LOGS);

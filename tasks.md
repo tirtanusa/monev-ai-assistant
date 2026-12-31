@@ -39,3 +39,10 @@ Daftar task pengembangan MVP v1.0 berdasarkan [PRD.md](./PRD.md), [DESIGN.md](./
 - [x] Jalankan `npm run build` dan pastikan zero bundler error.
 - [x] Periksa `dist/manifest.json` dan pastikan tidak ada API key hardcoded atau log sensitif.
 - [x] Siapkan panduan singkat memuat ekstensi (*Load unpacked* dari `dist/`) di Chrome serta verifikasi selector DOM di `monev.maganghub.kemnaker.go.id`.
+
+## Task 7: Penyesuaian Jenis Kehadiran & Minimal 100 Karakter
+- [x] Tambahkan tipe `AttendanceType` (`'hadir' | 'tidak_hadir'`) dan dukungan field `keterangan` di `src/types/index.js` & `src/services/storage.js`.
+- [x] Perbarui `src/services/gemini.js` agar mendukung mode `hadir` (3 kolom) dan `tidak_hadir` (1 kolom `keterangan`), dengan aturan wajib **minimal 100 karakter** per field.
+- [x] Perbarui `src/content/selectors.js` dan `src/content/index.js` agar mengisi 3 kolom atau 1 kolom sesuai jenis kehadiran.
+- [x] Perbarui Popup UI (`App.jsx`, `ResultCard.jsx`, `HistoryDrawer.jsx`) untuk memilih jenis kehadiran dan menampilkan indikator jumlah karakter (`min. 100`).
+- [x] Verifikasi `npm run build`, commit, dan push ke GitHub.

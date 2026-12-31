@@ -1,9 +1,16 @@
 /**
  * Konfigurasi selector DOM untuk form laporan harian di monev.maganghub.kemnaker.go.id.
- * Status: TBD / configurable — sesuaikan urutan selector jika struktur portal berubah.
- * Setiap field menggunakan array kandidat selector agar lebih tahan terhadap variasi atribut.
+ * Status: TBD / configurable — sesuaikan urutan selector setelah inspeksi DOM portal.
  */
 export const MONEV_SELECTORS = Object.freeze({
+  attendance_hadir: [
+    'input[type="radio"][value*="hadir" i]:not([value*="tidak" i])',
+    'input[type="radio"][id*="hadir" i]:not([id*="tidak" i])',
+  ],
+  attendance_tidak_hadir: [
+    'input[type="radio"][value*="tidak" i]',
+    'input[type="radio"][id*="tidak" i]',
+  ],
   uraian_aktivitas: [
     'textarea[name*="uraian" i]',
     'textarea[name*="aktivitas" i]',
@@ -22,6 +29,13 @@ export const MONEV_SELECTORS = Object.freeze({
     'textarea[name*="hambatan" i]',
     'textarea[id*="kendala" i]',
     'textarea[placeholder*="kendala" i]',
+  ],
+  keterangan: [
+    'textarea[name*="keterangan" i]',
+    'textarea[name*="alasan" i]',
+    'textarea[id*="keterangan" i]',
+    'textarea[placeholder*="keterangan" i]',
+    'form textarea',
   ],
   confirm_checkbox: [
     'input[type="checkbox"][name*="konfirmasi" i]',

@@ -80,11 +80,14 @@ Prompt disusun dari 3 bagian:
    - Riwayat 3–5 hari terakhir (`recentLogs` ringkas) dengan instruksi untuk **menjaga konsistensi konteks proyek** namun **menghindari pengulangan kalimat pembuka yang sama**.
 3. **Input Harian:** Catatan singkat dari user.
 
-### Structured Output (`responseSchema`)
-Memastikan respons selalu berupa JSON valid dengan 3 properti wajib:
-- `uraian_aktivitas` (string): Penjelasan rapi dan jelas tentang pekerjaan yang dilakukan hari ini.
-- `pembelajaran` (string): Poin teknis atau soft-skill yang dipelajari dari aktivitas tersebut.
-- `kendala` (string): Hambatan yang dialami (jika user tidak menyebutkan kendala, rumuskan secara wajar tanpa mengarang masalah fatal, atau tulis *"Tidak ada kendala berarti; seluruh tugas berjalan sesuai rencana."*).
+### Structured Output (`responseSchema`) & Aturan Panjang Teks
+Setiap field output **wajib memiliki panjang minimal 100 karakter** (diinstruksikan pada system prompt dan divalidasi di UI). Skema output menyesuaikan jenis kehadiran:
+- **Hadir (`hadir` — 3 kolom):**
+  - `uraian_aktivitas` (string, min. 100 karakter): Penjelasan rapi dan jelas tentang pekerjaan yang dilakukan hari ini.
+  - `pembelajaran` (string, min. 100 karakter): Poin teknis atau soft-skill yang dipelajari dari aktivitas tersebut.
+  - `kendala` (string, min. 100 karakter): Hambatan yang dialami secara wajar (jika tidak ada kendala, rumuskan kalimat lengkap minimal 100 karakter yang menjelaskan seluruh tugas berjalan sesuai rencana).
+- **Tidak Hadir dengan Keterangan (`tidak_hadir` — 1 kolom):**
+  - `keterangan` (string, min. 100 karakter): Penjelasan sopan dan lengkap mengenai alasan ketidakhadiran (mis. sakit, izin keluarga, atau keperluan akademik) beserta rencana tindak lanjut pekerjaan.
 
 ---
 

@@ -25,13 +25,14 @@
    - Layar pengantar (*Welcome / Onboarding*) ringkas saat pertama kali dibuka: menjelaskan alur kerja (3 langkah), privasi penyimpanan lokal, dan aturan *human-in-the-loop* (tanpa auto-submit).
    - Input dan penyimpanan **Gemini API Key** milik pengguna sendiri secara lokal (`chrome.storage.local`).
    - Pengaturan **Profil Magang**: Posisi/Role (mis. *Full-Stack Web Developer*) dan Divisi (mis. *Engineering / IT*) dilengkapi *preset chips* cepat (tetap bisa diketik bebas) serta panduan agar disesuaikan dengan posisi di akun Maganghub, plus Gaya Bahasa (*Formal*, *Semi-Formal*, atau *Ringkas & To-the-point*).
-2. **Input Aktivitas Harian & AI Generation:**
-   - Textarea untuk menuliskan catatan singkat aktivitas hari ini.
-   - Integrasi ke Gemini API dengan *Structured Output (JSON)* menghasilkan 3 field: `uraian_aktivitas`, `pembelajaran`, dan `kendala`.
+2. **Jenis Kehadiran, Input Aktivitas & AI Generation:**
+   - Pilihan **Jenis Kehadiran**: **Hadir** (3 kolom: `uraian_aktivitas`, `pembelajaran`, `kendala`) atau **Tidak Hadir dengan Keterangan** (1 kolom: `keterangan`).
+   - Textarea untuk menuliskan catatan singkat aktivitas atau alasan ketidakhadiran hari ini.
+   - Integrasi ke Gemini API dengan *Structured Output (JSON)* di mana **setiap field wajib minimal 100 karakter**.
    - Mengirimkan konteks **Profil Magang** + **3–5 riwayat isian terakhir** agar output relevan dan tidak repetitif.
 3. **Auto-Fill & Auto-Check pada Halaman Monev:**
    - Mendeteksi apakah tab aktif berada di `monev.maganghub.kemnaker.go.id`.
-   - Mengisi 3 kolom form yang sesuai dan mencentang *checklist* konfirmasi.
+   - Menyesuaikan pengisian form: 3 kolom untuk *Hadir* atau 1 kolom (*Keterangan*) untuk *Tidak Hadir dengan Keterangan*, serta mencentang *checklist* konfirmasi.
    - **Human-in-the-loop:** Extension **tidak** menekan tombol Submit secara otomatis. Pengguna wajib meninjau hasil isian dan menekan Submit sendiri.
 4. **Riwayat Lokal:**
    - Menyimpan 3–5 hasil generate terakhir di `chrome.storage.local` sebagai konteks prompt dan referensi cepat (termasuk opsi copy manual jika selector DOM berubah).

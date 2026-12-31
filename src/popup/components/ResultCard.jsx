@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
-import { REPORT_FIELDS } from '../constants.js';
+import { ATTENDANCE_TYPES, MIN_FIELD_LENGTH } from '../../types/index.js';
+import { FIELDS_BY_ATTENDANCE_UI } from '../constants.js';
 
 /**
- * Kartu preview hasil generate AI lengkap dengan tombol Copy per bagian (fallback manual).
+ * Kartu preview hasil generate AI lengkap dengan indikator panjang (>= 100 karakter)
+ * dan tombol Copy per bagian sebagai fallback manual.
  * @param {{
  *   report: import('../../types/index.js').GeneratedReport,
  *   fillNotice?: { type: 'success' | 'warning', text: string } | null
@@ -11,6 +13,8 @@ import { REPORT_FIELDS } from '../constants.js';
  */
 export default function ResultCard({ report, fillNotice }) {
   const [copiedKey, setCopiedKey] = useState('');
+  const fields = FIELDS_BY_ATTENDANCE_UI[report.attendanceType || ATTENDANCE_TYPES.HADIR]
+    || FIELDS_BY_ATTENDANCE_UI[ATTENDANCE_TYPES.HADIR];
 
   async function handleCopy(key, text) {
     try {
@@ -36,14 +40,26 @@ export default function ResultCard({ report, fillNotice }) {
         </div>
       )}
 
-      {REPORT_FIELDS.map(({ key, label }) => {
+      {fields.map(({ key, label }) => {
         const value = report[key] || '';
         const isCopied = copiedKey === key;
+        const meetsMinLength = value.length >= MIN_FIELD_LENGTH;
 
         return (
           <div key={key} className="rounded-lg border border-slate-100 bg-slate-50/80 p-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-slate-700">{label}</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-slate-700">{label}</span>
+                <span
+                  className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                    meetsMinLength
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  {value.length} kar{meetsMinLength ? '' : ` (<${MIN_FIELD_LENGTH})`}
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => handleCopy(key, value)}

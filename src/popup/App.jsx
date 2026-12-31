@@ -8,8 +8,8 @@ import {
   saveSettings,
 } from '../services/storage.js';
 import { generateMonevReport } from '../services/gemini.js';
-import { DEFAULT_PROFILE, MESSAGE_TYPES } from '../types/index.js';
-import { MONEV_HOST } from './constants.js';
+import { ATTENDANCE_TYPES, DEFAULT_PROFILE, MESSAGE_TYPES } from '../types/index.js';
+import { ATTENDANCE_OPTIONS, MONEV_HOST } from './constants.js';
 import OnboardingView from './components/OnboardingView.jsx';
 import SettingsView from './components/SettingsView.jsx';
 import ResultCard from './components/ResultCard.jsx';
@@ -25,11 +25,15 @@ export default function App() {
   const [activeTab, setActiveTab] = useState(/** @type {chrome.tabs.Tab | null} */ (null));
   const [isMonevTab, setIsMonevTab] = useState(false);
 
+  const [attendanceType, setAttendanceType] = useState(ATTENDANCE_TYPES.HADIR);
   const [rawInput, setRawInput] = useState('');
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(/** @type {import('../types/index.js').GeneratedReport | null} */ (null));
   const [fillNotice, setFillNotice] = useState(null);
+
+  const activeAttendanceMeta = ATTENDANCE_OPTIONS.find((o) => o.value === attendanceType)
+    || ATTENDANCE_OPTIONS[0];
 
   useEffect(() => {
     async function init() {
@@ -80,7 +84,7 @@ export default function App() {
     setFillNotice(null);
 
     if (!rawInput.trim()) {
-      setError('Tuliskan poin singkat aktivitas Anda hari ini.');
+      setError('Tuliskan catatan singkat terlebih dahulu.');
       return;
     }
 
@@ -89,6 +93,7 @@ export default function App() {
       const generated = await generateMonevReport({
         apiKey,
         rawInput,
+        attendanceType,
         profile,
         recentLogs,
       });
@@ -96,10 +101,12 @@ export default function App() {
       setResult(generated);
 
       const updatedLogs = await appendRecentLog({
+        attendanceType,
         rawInput: rawInput.trim(),
-        uraianAktivitas: generated.uraian_aktivitas,
-        pembelajaran: generated.pembelajaran,
-        kendala: generated.kendala,
+        uraianAktivitas: generated.uraian_aktivitas || '',
+        pembelajaran: generated.pembelajaran || '',
+        kendala: generated.kendala || '',
+        keterangan: generated.keterangan || '',
       });
       setRecentLogs(updatedLogs);
 
@@ -141,11 +148,18 @@ export default function App() {
   }
 
   function handleSelectHistoryLog(log) {
-    setResult({
-      uraian_aktivitas: log.uraianAktivitas,
-      pembelajaran: log.pembelajaran,
-      kendala: log.kendala,
-    });
+    const type = log.attendanceType || ATTENDANCE_TYPES.HADIR;
+    setAttendanceType(type);
+    setResult(
+      type === ATTENDANCE_TYPES.TIDAK_HADIR
+        ? { attendanceType: type, keterangan: log.keterangan || '' }
+        : {
+            attendanceType: type,
+            uraian_aktivitas: log.uraianAktivitas || '',
+            pembelajaran: log.pembelajaran || '',
+            kendala: log.kendala || '',
+          }
+    );
     setFillNotice({
       type: 'warning',
       text: `Menampilkan riwayat tanggal ${log.date}. Klik Copy pada tiap bagian jika ingin menyalin ulang.`,
@@ -246,14 +260,38 @@ export default function App() {
 
       <form onSubmit={handleGenerate} className="space-y-2.5">
         <div>
-          <label className="block text-xs font-semibold text-slate-700">
-            Catatan Aktivitas Hari Ini
-          </label>
+          <span className="block text-xs font-semibold text-slate-700">Jenis Kehadiran</span>
+          <div className="mt-1 grid grid-cols-2 gap-1.5">
+            {ATTENDANCE_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setAttendanceType(opt.value)}
+                className={`rounded-lg border px-2.5 py-1.5 text-left transition cursor-pointer ${
+                  attendanceType === opt.value
+                    ? 'border-blue-600 bg-blue-50 text-blue-800'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <div className="text-xs font-semibold">{opt.label}</div>
+                <div className="text-[10px] text-slate-500">{opt.hint}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between">
+            <label className="block text-xs font-semibold text-slate-700">
+              {activeAttendanceMeta.inputLabel}
+            </label>
+            <span className="text-[10px] text-slate-400">Output min. 100 kar/kolom</span>
+          </div>
           <textarea
             rows={4}
             value={rawInput}
             onChange={(e) => setRawInput(e.target.value)}
-            placeholder="Misal: benerin bug login oauth, meeting sprint review, belajar docker compose"
+            placeholder={activeAttendanceMeta.placeholder}
             className="mt-1 w-full resize-none rounded-xl border border-slate-300 bg-white p-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
           />
         </div>

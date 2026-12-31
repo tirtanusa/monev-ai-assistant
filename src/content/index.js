@@ -1,5 +1,10 @@
-import { MESSAGE_TYPES } from '../types/index.js';
+import { ATTENDANCE_TYPES, MESSAGE_TYPES } from '../types/index.js';
 import { MONEV_SELECTORS } from './selectors.js';
+
+const FIELDS_BY_ATTENDANCE = Object.freeze({
+  [ATTENDANCE_TYPES.HADIR]: ['uraian_aktivitas', 'pembelajaran', 'kendala'],
+  [ATTENDANCE_TYPES.TIDAK_HADIR]: ['keterangan'],
+});
 
 /**
  * Mencari elemen pertama yang cocok dari daftar kandidat selector.
@@ -39,6 +44,25 @@ function setNativeValue(element, value) {
 }
 
 /**
+ * Memilih opsi jenis kehadiran jika elemen radio ditemukan di halaman.
+ * @param {import('../types/index.js').AttendanceType} attendanceType
+ */
+function selectAttendanceOption(attendanceType) {
+  const selectorKey = attendanceType === ATTENDANCE_TYPES.TIDAK_HADIR
+    ? 'attendance_tidak_hadir'
+    : 'attendance_hadir';
+  const radio = findElement(MONEV_SELECTORS[selectorKey]);
+
+  if (radio instanceof HTMLInputElement && radio.type === 'radio' && !radio.checked) {
+    radio.click();
+    if (!radio.checked) {
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+}
+
+/**
  * Mencentang checkbox konfirmasi hanya jika belum tercentang.
  * @param {HTMLInputElement | null} checkbox
  * @returns {boolean}
@@ -61,15 +85,19 @@ function ensureChecked(checkbox) {
 
 /**
  * Mengisi kolom form Monev secara aman (human-in-the-loop, TANPA auto-submit).
+ * Menyesuaikan jumlah kolom berdasarkan jenis kehadiran (3 kolom hadir / 1 kolom tidak hadir).
  * @param {import('../types/index.js').GeneratedReport} payload
  * @returns {import('../types/index.js').FillFormResponse}
  */
 function fillMonevForm(payload) {
-  const fieldKeys = /** @type {const} */ (['uraian_aktivitas', 'pembelajaran', 'kendala']);
+  const attendanceType = payload?.attendanceType || ATTENDANCE_TYPES.HADIR;
+  selectAttendanceOption(attendanceType);
+
+  const targetFields = FIELDS_BY_ATTENDANCE[attendanceType] || FIELDS_BY_ATTENDANCE[ATTENDANCE_TYPES.HADIR];
   /** @type {string[]} */
   const filledFields = [];
 
-  for (const key of fieldKeys) {
+  for (const key of targetFields) {
     const el = findElement(MONEV_SELECTORS[key]);
     const value = payload?.[key];
 
@@ -95,7 +123,8 @@ function fillMonevForm(payload) {
     filledFields.push('confirm_checkbox');
   }
 
-  if (filledFields.length < fieldKeys.length) {
+  const filledTargetCount = targetFields.filter((key) => filledFields.includes(key)).length;
+  if (filledTargetCount < targetFields.length) {
     return {
       ok: false,
       reason: 'PARTIAL_FILL',

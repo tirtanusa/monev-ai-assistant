@@ -3,6 +3,10 @@
  */
 
 /**
+ * @typedef {'hadir' | 'tidak_hadir'} AttendanceType
+ */
+
+/**
  * @typedef {Object} UserProfile
  * @property {string} role - Posisi/peran magang (mis. "Full-Stack Web Developer")
  * @property {string} [division] - Divisi magang opsional (mis. "Engineering / IT")
@@ -11,19 +15,23 @@
 
 /**
  * @typedef {Object} GeneratedReport
- * @property {string} uraian_aktivitas - Uraian pekerjaan harian
- * @property {string} pembelajaran - Pembelajaran yang diperoleh
- * @property {string} kendala - Kendala yang dialami
+ * @property {AttendanceType} attendanceType - Jenis kehadiran
+ * @property {string} [uraian_aktivitas] - Uraian pekerjaan harian (khusus hadir)
+ * @property {string} [pembelajaran] - Pembelajaran yang diperoleh (khusus hadir)
+ * @property {string} [kendala] - Kendala yang dialami (khusus hadir)
+ * @property {string} [keterangan] - Alasan ketidakhadiran (khusus tidak_hadir)
  */
 
 /**
  * @typedef {Object} LogEntry
  * @property {string} id - ID unik entri log
  * @property {string} date - Tanggal ISO (YYYY-MM-DD)
+ * @property {AttendanceType} attendanceType - Jenis kehadiran
  * @property {string} rawInput - Catatan singkat asli dari pengguna
- * @property {string} uraianAktivitas - Hasil rumusan uraian aktivitas
- * @property {string} pembelajaran - Hasil rumusan pembelajaran
- * @property {string} kendala - Hasil rumusan kendala
+ * @property {string} [uraianAktivitas] - Hasil rumusan uraian aktivitas
+ * @property {string} [pembelajaran] - Hasil rumusan pembelajaran
+ * @property {string} [kendala] - Hasil rumusan kendala
+ * @property {string} [keterangan] - Hasil rumusan keterangan tidak hadir
  */
 
 /**
@@ -57,6 +65,12 @@
  */
 
 export const MAX_RECENT_LOGS = 5;
+export const MIN_FIELD_LENGTH = 100;
+
+export const ATTENDANCE_TYPES = Object.freeze({
+  HADIR: 'hadir',
+  TIDAK_HADIR: 'tidak_hadir',
+});
 
 export const STORAGE_KEYS = Object.freeze({
   GEMINI_API_KEY: 'geminiApiKey',

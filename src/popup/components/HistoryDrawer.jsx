@@ -1,4 +1,5 @@
 import { ArrowLeft, Trash2, FileText } from 'lucide-react';
+import { ATTENDANCE_TYPES } from '../../types/index.js';
 
 /**
  * Tampilan riwayat 3–5 hasil generate terakhir dari chrome.storage.local.
@@ -42,25 +43,43 @@ export default function HistoryDrawer({ logs, onBack, onSelectLog, onClear }) {
         </div>
       ) : (
         <div className="space-y-2">
-          {logs.map((log) => (
-            <button
-              key={log.id}
-              type="button"
-              onClick={() => onSelectLog(log)}
-              className="w-full rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-blue-300 hover:bg-blue-50/30 cursor-pointer"
-            >
-              <div className="flex items-center justify-between text-[11px] text-slate-500">
-                <span className="inline-flex items-center gap-1 font-medium text-slate-700">
-                  <FileText className="h-3 w-3 text-blue-600" />
-                  <span>{log.date}</span>
-                </span>
-                <span className="text-blue-600">Buka Preview →</span>
-              </div>
-              <p className="mt-1 line-clamp-2 text-xs text-slate-700">
-                {log.uraianAktivitas}
-              </p>
-            </button>
-          ))}
+          {logs.map((log) => {
+            const isTidakHadir = log.attendanceType === ATTENDANCE_TYPES.TIDAK_HADIR;
+            const summary = isTidakHadir
+              ? (log.keterangan || log.rawInput)
+              : (log.uraianAktivitas || log.rawInput);
+
+            return (
+              <button
+                key={log.id}
+                type="button"
+                onClick={() => onSelectLog(log)}
+                className="w-full rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-blue-300 hover:bg-blue-50/30 cursor-pointer"
+              >
+                <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <div className="flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 font-medium text-slate-700">
+                      <FileText className="h-3 w-3 text-blue-600" />
+                      <span>{log.date}</span>
+                    </span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                        isTidakHadir
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-emerald-100 text-emerald-700'
+                      }`}
+                    >
+                      {isTidakHadir ? 'Tidak Hadir' : 'Hadir'}
+                    </span>
+                  </div>
+                  <span className="text-blue-600">Buka Preview →</span>
+                </div>
+                <p className="mt-1 line-clamp-2 text-xs text-slate-700">
+                  {summary}
+                </p>
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
