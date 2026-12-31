@@ -1,0 +1,44 @@
+name: Auto Update Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-upload-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build extension
+        run: npm run build
+
+      - name: Package dist zip
+        run: cd dist && zip -r ../monev-ai-assistant-v1.0.0.zip .
+
+      - name: Upload asset to v1.0.0 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 monev-ai-assistant-v1.0.0.zip --clobber
+          else
+            gh release create v1.0.0 monev-ai-assistant-v1.0.0.zip \
+              --title "v1.0.0 — Monev Maganghub AI Assistant" \
+              --notes "Build otomatis dari branch main."
+          fi
