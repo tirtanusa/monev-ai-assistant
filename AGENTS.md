@@ -32,7 +32,7 @@ src/
 ## 3. Aturan Keamanan & Privasi (Wajib Dipatuhi)
 1. **Dilarang Auto-Submit:** Content script hanya boleh mengisi field teks dan mencentang checklist. **Jangan pernah** mengklik tombol Submit secara otomatis.
 2. **Privasi API Key:** Gemini API Key milik pengguna hanya boleh disimpan di `chrome.storage.local` dan dikirim langsung ke `https://generativelanguage.googleapis.com`. Jangan pernah log API key ke `console.log` atau mengirimkannya ke server lain.
-3. **Minimal Permissions:** Gunakan permission seminimal mungkin di `manifest.json` (`storage`, `activeTab`, dan `host_permissions` terbatas pada `https://monev.maganghub.kemnaker.go.id/*` serta `https://generativelanguage.googleapis.com/*`).
+3. **Minimal Permissions:** Gunakan permission seminimal mungkin di `manifest.json` (`storage`, `activeTab`, `scripting`, dan `host_permissions` terbatas pada `https://monev.maganghub.kemnaker.go.id/*` serta `https://generativelanguage.googleapis.com/*`).
 4. **Tanpa Kredensial Portal:** Extension tidak boleh membaca, menyimpan, atau meminta username/password akun Kemnaker pengguna.
 
 ---

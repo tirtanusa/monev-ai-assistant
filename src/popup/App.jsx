@@ -15,6 +15,45 @@ import SettingsView from './components/SettingsView.jsx';
 import ResultCard from './components/ResultCard.jsx';
 import HistoryDrawer from './components/HistoryDrawer.jsx';
 
+/**
+ * Mengirim pesan pengisian form ke content script. Jika tab belum memiliki content script
+ * (mis. dibuka sebelum ekstensi di-reload), suntikkan otomatis via `chrome.scripting` lalu coba lagi.
+ * @param {number} tabId
+ * @param {import('../types/index.js').GeneratedReport} payload
+ * @returns {Promise<import('../types/index.js').FillFormResponse>}
+ */
+async function sendFillMessage(tabId, payload) {
+  const message = { type: MESSAGE_TYPES.FILL_MONEV_FORM, payload };
+
+  try {
+    return await chrome.tabs.sendMessage(tabId, message);
+  } catch {
+    const contentFiles = chrome.runtime.getManifest().content_scripts?.[0]?.js || [];
+    if (contentFiles.length === 0) {
+      return {
+        ok: false,
+        reason: 'UNKNOWN_ERROR',
+        message: 'Content script tidak terdaftar di manifest. Gunakan tombol Copy manual.',
+      };
+    }
+
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        files: contentFiles,
+      });
+      await new Promise((r) => setTimeout(r, 80));
+      return await chrome.tabs.sendMessage(tabId, message);
+    } catch (err) {
+      return {
+        ok: false,
+        reason: 'UNKNOWN_ERROR',
+        message: `Halaman Monev belum siap menerima pesan (${err?.message || 'coba refresh halaman'}). Gunakan tombol Copy manual di bawah.`,
+      };
+    }
+  }
+}
+
 export default function App() {
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState('generator');
@@ -111,27 +150,16 @@ export default function App() {
       setRecentLogs(updatedLogs);
 
       if (isMonevTab && activeTab?.id) {
-        try {
-          const response = await chrome.tabs.sendMessage(activeTab.id, {
-            type: MESSAGE_TYPES.FILL_MONEV_FORM,
-            payload: generated,
+        const response = await sendFillMessage(activeTab.id, generated);
+        if (response?.ok) {
+          setFillNotice({
+            type: 'success',
+            text: response.message || 'Form berhasil diisi! Silakan cek ulang dan klik Submit di halaman Monev.',
           });
-
-          if (response?.ok) {
-            setFillNotice({
-              type: 'success',
-              text: response.message || 'Form berhasil diisi! Silakan cek ulang dan klik Submit di halaman Monev.',
-            });
-          } else {
-            setFillNotice({
-              type: 'warning',
-              text: response?.message || 'Form tidak ditemukan di halaman ini. Gunakan tombol Copy manual di bawah.',
-            });
-          }
-        } catch {
+        } else {
           setFillNotice({
             type: 'warning',
-            text: 'Halaman Monev belum siap menerima pesan (coba refresh halaman), atau gunakan tombol Copy manual di bawah.',
+            text: response?.message || 'Form tidak ditemukan di halaman ini. Gunakan tombol Copy manual di bawah.',
           });
         }
       } else {

@@ -5,7 +5,8 @@
   "description": "Asisten AI (BYOK Gemini) untuk menyusun dan mengisi laporan harian di monev.maganghub.kemnaker.go.id secara aman.",
   "permissions": [
     "storage",
-    "activeTab"
+    "activeTab",
+    "scripting"
   ],
   "host_permissions": [
     "https://monev.maganghub.kemnaker.go.id/*",
