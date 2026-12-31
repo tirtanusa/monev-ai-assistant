@@ -13,9 +13,9 @@ Daftar task pengembangan MVP v1.0 berdasarkan [PRD.md](./PRD.md), [DESIGN.md](./
 - [x] Verifikasi `npm run build` menghasilkan folder `dist/` yang valid untuk Chrome Extension MV3.
 
 ## Task 2: Skema Data (JSDoc) & Storage Service (`chrome.storage.local`)
-- [ ] Buat `src/types/index.js` (dengan JSDoc `@typedef`) untuk `ToneStyle`, `UserProfile`, `LogEntry`, `StorageSchema`, serta payload pesan antara Popup dan Content Script (`FillFormMessage`, `FillFormResponse`).
-- [ ] Buat `src/services/storage.js` untuk membaca dan menyimpan `geminiApiKey`, `profile`, dan `recentLogs` (FIFO maks. 5 entri terakhir) di `chrome.storage.local`.
-- [ ] Pastikan tidak ada `console.log` yang mencetak API key.
+- [x] Buat `src/types/index.js` (dengan JSDoc `@typedef`) untuk `ToneStyle`, `UserProfile`, `LogEntry`, `StorageSchema`, serta payload pesan antara Popup dan Content Script (`FillFormMessage`, `FillFormResponse`).
+- [x] Buat `src/services/storage.js` untuk membaca dan menyimpan `geminiApiKey`, `profile`, dan `recentLogs` (FIFO maks. 5 entri terakhir) di `chrome.storage.local`.
+- [x] Pastikan tidak ada `console.log` yang mencetak API key.
 
 ## Task 3: Integrasi Google Gemini REST API
 - [ ] Buat `src/services/gemini.js` menggunakan `fetch` langsung ke endpoint REST `generateContent` (model default `gemini-2.5-flash`) dengan `responseMimeType: "application/json"` dan `responseSchema` wajib (`uraian_aktivitas`, `pembelajaran`, `kendala`).
