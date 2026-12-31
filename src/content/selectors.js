@@ -1,6 +1,6 @@
 /**
  * Konfigurasi selector DOM untuk form laporan harian di monev.maganghub.kemnaker.go.id.
- * Status: TBD / configurable — sesuaikan urutan selector setelah inspeksi DOM portal.
+ * Portal target menggunakan Vuetify 3 (`textarea.v-field__input`, `id="input-v-*"`).
  */
 export const MONEV_SELECTORS = Object.freeze({
   attendance_hadir: [
@@ -17,6 +17,7 @@ export const MONEV_SELECTORS = Object.freeze({
     'textarea[id*="uraian" i]',
     'textarea[id*="aktivitas" i]',
     'textarea[placeholder*="aktivitas" i]',
+    'textarea[placeholder*="uraian" i]',
   ],
   pembelajaran: [
     'textarea[name*="pembelajaran" i]',
@@ -31,16 +32,31 @@ export const MONEV_SELECTORS = Object.freeze({
     'textarea[placeholder*="kendala" i]',
   ],
   keterangan: [
+    'textarea[placeholder*="alasan" i]',
+    'textarea[placeholder*="tidak hadir" i]',
+    'textarea[placeholder*="keterangan" i]',
     'textarea[name*="keterangan" i]',
     'textarea[name*="alasan" i]',
     'textarea[id*="keterangan" i]',
-    'textarea[placeholder*="keterangan" i]',
+    'textarea.v-field__input',
     'form textarea',
   ],
   confirm_checkbox: [
     'input[type="checkbox"][name*="konfirmasi" i]',
     'input[type="checkbox"][name*="setuju" i]',
     'input[type="checkbox"][id*="konfirmasi" i]',
+    '.v-checkbox input[type="checkbox"]',
     'form input[type="checkbox"]',
   ],
+});
+
+/**
+ * Kata kunci teks label/placeholder sebagai fallback untuk komponen Vuetify
+ * yang memakai ID dinamis (mis. `input-v-22` dengan `aria-labelledby`).
+ */
+export const LABEL_KEYWORDS = Object.freeze({
+  uraian_aktivitas: ['uraian', 'aktivitas'],
+  pembelajaran: ['pembelajaran', 'dipelajari'],
+  kendala: ['kendala', 'hambatan'],
+  keterangan: ['alasan', 'tidak hadir', 'keterangan'],
 });

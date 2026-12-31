@@ -1,5 +1,5 @@
 import { ATTENDANCE_TYPES, MESSAGE_TYPES } from '../types/index.js';
-import { MONEV_SELECTORS } from './selectors.js';
+import { LABEL_KEYWORDS, MONEV_SELECTORS } from './selectors.js';
 
 const FIELDS_BY_ATTENDANCE = Object.freeze({
   [ATTENDANCE_TYPES.HADIR]: ['uraian_aktivitas', 'pembelajaran', 'kendala'],
@@ -7,23 +7,44 @@ const FIELDS_BY_ATTENDANCE = Object.freeze({
 });
 
 /**
- * Mencari elemen pertama yang cocok dari daftar kandidat selector.
+ * Mencari elemen pertama yang cocok dari daftar kandidat selector,
+ * lalu fallback mencari berdasarkan teks `<label>` (kompatibel dengan Vuetify 3).
  * @param {readonly string[]} candidates
+ * @param {readonly string[]} [labelKeywords]
  * @returns {HTMLElement | null}
  */
-function findElement(candidates) {
+function findElement(candidates, labelKeywords = []) {
   for (const selector of candidates) {
     const el = document.querySelector(selector);
     if (el instanceof HTMLElement) {
       return el;
     }
   }
+
+  if (labelKeywords.length > 0) {
+    const labels = document.querySelectorAll('label');
+    for (const label of labels) {
+      const text = (label.textContent || '').toLowerCase();
+      if (!labelKeywords.some((kw) => text.includes(kw))) continue;
+
+      if (label.htmlFor) {
+        const target = document.getElementById(label.htmlFor);
+        if (target instanceof HTMLElement) return target;
+      }
+
+      const containerTarget = label
+        .closest('.v-input, .v-field, form, div')
+        ?.querySelector('textarea, input');
+      if (containerTarget instanceof HTMLElement) return containerTarget;
+    }
+  }
+
   return null;
 }
 
 /**
  * Mengisi nilai input/textarea menggunakan native value setter agar terdeteksi
- * oleh framework modern (React, Vue, Livewire, dll.), lalu men-dispatch event input & change.
+ * oleh framework modern (React, Vue/Vuetify, Livewire), lalu dispatch event input & change.
  * @param {HTMLInputElement | HTMLTextAreaElement} element
  * @param {string} value
  */
@@ -98,7 +119,7 @@ function fillMonevForm(payload) {
   const filledFields = [];
 
   for (const key of targetFields) {
-    const el = findElement(MONEV_SELECTORS[key]);
+    const el = findElement(MONEV_SELECTORS[key], LABEL_KEYWORDS[key] || []);
     const value = payload?.[key];
 
     if (
