@@ -7,13 +7,43 @@ const FIELDS_BY_ATTENDANCE = Object.freeze({
 });
 
 /**
- * Mencari elemen pertama yang cocok dari daftar kandidat selector,
- * lalu fallback mencari berdasarkan teks `<label>` (kompatibel dengan Vuetify 3).
- * @param {readonly string[]} candidates
- * @param {readonly string[]} [labelKeywords]
+ * Mengecek apakah elemen terlihat di halaman (tidak tersembunyi oleh v-show/display:none).
+ * @param {HTMLElement} el
+ * @returns {boolean}
+ */
+function isVisible(el) {
+  return Boolean(el.offsetParent || el.getClientRects().length > 0);
+}
+
+/**
+ * Mengambil teks gabungan dari atribut `aria-labelledby` milik elemen.
+ * @param {HTMLElement} el
+ * @returns {string}
+ */
+function getAriaLabelText(el) {
+  const labelledBy = el.getAttribute('aria-labelledby');
+  if (!labelledBy) return '';
+
+  return labelledBy
+    .split(/\s+/)
+    .map((id) => document.getElementById(id)?.textContent || '')
+    .join(' ')
+    .toLowerCase();
+}
+
+/**
+ * Mencari elemen field dengan strategi berlapis:
+ * 1. Selector CSS (`MONEV_SELECTORS`)
+ * 2. Atribut `aria-labelledby` pada textarea (Vuetify 3)
+ * 3. Teks `<label>` terdekat (`htmlFor` / container `.v-input`)
+ * 4. Fallback urutan posisi textarea yang terlihat di form
+ * @param {string} fieldKey
+ * @param {number} fieldIndex
+ * @param {number} expectedCount
  * @returns {HTMLElement | null}
  */
-function findElement(candidates, labelKeywords = []) {
+function findFieldElement(fieldKey, fieldIndex, expectedCount) {
+  const candidates = MONEV_SELECTORS[fieldKey] || [];
   for (const selector of candidates) {
     const el = document.querySelector(selector);
     if (el instanceof HTMLElement) {
@@ -21,11 +51,22 @@ function findElement(candidates, labelKeywords = []) {
     }
   }
 
-  if (labelKeywords.length > 0) {
+  const keywords = LABEL_KEYWORDS[fieldKey] || [];
+  const visibleTextareas = Array.from(document.querySelectorAll('form textarea, textarea.v-field__input, textarea'))
+    .filter((el) => el instanceof HTMLTextAreaElement && isVisible(el));
+
+  if (keywords.length > 0) {
+    for (const ta of visibleTextareas) {
+      const ariaText = getAriaLabelText(ta);
+      if (ariaText && keywords.some((kw) => ariaText.includes(kw))) {
+        return ta;
+      }
+    }
+
     const labels = document.querySelectorAll('label');
     for (const label of labels) {
       const text = (label.textContent || '').toLowerCase();
-      if (!labelKeywords.some((kw) => text.includes(kw))) continue;
+      if (!keywords.some((kw) => text.includes(kw))) continue;
 
       if (label.htmlFor) {
         const target = document.getElementById(label.htmlFor);
@@ -39,6 +80,25 @@ function findElement(candidates, labelKeywords = []) {
     }
   }
 
+  if (visibleTextareas.length >= expectedCount && visibleTextareas[fieldIndex]) {
+    return visibleTextareas[fieldIndex];
+  }
+
+  return null;
+}
+
+/**
+ * Mencari elemen non-textarea (radio/checkbox) dari daftar kandidat selector.
+ * @param {readonly string[]} candidates
+ * @returns {HTMLElement | null}
+ */
+function findElement(candidates) {
+  for (const selector of candidates) {
+    const el = document.querySelector(selector);
+    if (el instanceof HTMLElement) {
+      return el;
+    }
+  }
   return null;
 }
 
@@ -118,8 +178,8 @@ function fillMonevForm(payload) {
   /** @type {string[]} */
   const filledFields = [];
 
-  for (const key of targetFields) {
-    const el = findElement(MONEV_SELECTORS[key], LABEL_KEYWORDS[key] || []);
+  targetFields.forEach((key, index) => {
+    const el = findFieldElement(key, index, targetFields.length);
     const value = payload?.[key];
 
     if (
@@ -129,7 +189,7 @@ function fillMonevForm(payload) {
       setNativeValue(el, value);
       filledFields.push(key);
     }
-  }
+  });
 
   if (filledFields.length === 0) {
     return {
