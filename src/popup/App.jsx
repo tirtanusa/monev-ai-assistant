@@ -75,21 +75,22 @@ export default function App() {
     || ATTENDANCE_OPTIONS[0];
 
   useEffect(() => {
+    async function syncActiveTab() {
+      const [currentTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      setActiveTab(currentTab || null);
+      setIsMonevTab(Boolean(currentTab?.url && currentTab.url.includes(MONEV_HOST)));
+    }
+
     async function init() {
       try {
-        const [state, tabs] = await Promise.all([
+        const [state] = await Promise.all([
           getStorageState(),
-          chrome.tabs.query({ active: true, currentWindow: true }),
+          syncActiveTab(),
         ]);
 
         setApiKey(state.geminiApiKey);
         setProfile(state.profile);
         setRecentLogs(state.recentLogs);
-
-        const currentTab = tabs?.[0] || null;
-        setActiveTab(currentTab);
-        const onMonev = Boolean(currentTab?.url && currentTab.url.includes(MONEV_HOST));
-        setIsMonevTab(onMonev);
 
         if (!state.geminiApiKey) {
           setView(state.hasSeenOnboarding ? 'settings' : 'onboarding');
@@ -102,6 +103,23 @@ export default function App() {
     }
 
     init();
+
+    const handleTabActivated = () => {
+      syncActiveTab();
+    };
+    const handleTabUpdated = (_tabId, changeInfo, tab) => {
+      if (tab.active && (changeInfo.url || changeInfo.status === 'complete')) {
+        syncActiveTab();
+      }
+    };
+
+    chrome.tabs.onActivated.addListener(handleTabActivated);
+    chrome.tabs.onUpdated.addListener(handleTabUpdated);
+
+    return () => {
+      chrome.tabs.onActivated.removeListener(handleTabActivated);
+      chrome.tabs.onUpdated.removeListener(handleTabUpdated);
+    };
   }, []);
 
   async function handleStartOnboarding() {

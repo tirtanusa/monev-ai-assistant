@@ -6,15 +6,22 @@
   "permissions": [
     "storage",
     "activeTab",
-    "scripting"
+    "scripting",
+    "sidePanel"
   ],
   "host_permissions": [
     "https://monev.maganghub.kemnaker.go.id/*",
     "https://generativelanguage.googleapis.com/*"
   ],
+  "background": {
+    "service_worker": "src/background/index.js",
+    "type": "module"
+  },
   "action": {
-    "default_popup": "src/popup/index.html",
-    "default_title": "Monev Maganghub AI Assistant"
+    "default_title": "Buka Monev Maganghub AI Assistant"
+  },
+  "side_panel": {
+    "default_path": "src/popup/index.html"
   },
   "content_scripts": [
     {
