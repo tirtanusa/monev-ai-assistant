@@ -283,7 +283,7 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[420px] items-center justify-center text-xs text-slate-500">
+      <div className="flex min-h-[420px] items-center justify-center text-xs text-ink-muted">
         Memuat...
       </div>
     );
@@ -316,45 +316,50 @@ export default function App() {
     );
   }
 
+  const profileSummary = [profile.role || 'Peserta Magang', profile.division]
+    .filter(Boolean)
+    .join(', ');
+
   return (
-    <div className="flex flex-col gap-3 p-4">
-      <header className="flex items-center justify-between">
-        <div>
-          <h1 className="text-sm font-bold text-slate-900">Monev AI Assistant</h1>
-          <p className="text-[11px] text-slate-500">
-            {profile.role || 'Peserta Magang'}
-            {profile.division ? ` · ${profile.division}` : ''}
+    <div className="flex flex-col gap-3.5 p-4">
+      <header className="flex items-start justify-between gap-2 border-b border-hairline pb-3">
+        <div className="min-w-0">
+          <h1 className="text-sm font-semibold tracking-tight text-ink">
+            Monev AI Assistant
+          </h1>
+          <p className="truncate text-[11px] text-ink-muted" title={profileSummary}>
+            {profileSummary}
           </p>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           {!isSidePanel && (
             <button
               type="button"
               onClick={handleOpenSidePanel}
-              className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-200/70 cursor-pointer"
+              className="rounded-md border border-hairline bg-surface p-1.5 text-ink-muted transition-colors hover:text-ink cursor-pointer"
               title="Buka di Side Panel (tetap terbuka saat klik luar)"
               aria-label="Buka di Side Panel"
             >
-              <PanelRightOpen className="h-4 w-4" />
+              <PanelRightOpen className="h-3.5 w-3.5" />
             </button>
           )}
           <button
             type="button"
             onClick={() => navigateTo('history')}
-            className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-200/70 cursor-pointer"
+            className="rounded-md border border-hairline bg-surface p-1.5 text-ink-muted transition-colors hover:text-ink cursor-pointer"
             title="Riwayat Terakhir"
             aria-label="Riwayat Terakhir"
           >
-            <History className="h-4 w-4" />
+            <History className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
             onClick={() => navigateTo('settings')}
-            className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-200/70 cursor-pointer"
+            className="rounded-md border border-hairline bg-surface p-1.5 text-ink-muted transition-colors hover:text-ink cursor-pointer"
             title="Pengaturan"
             aria-label="Pengaturan"
           >
-            <Settings className="h-4 w-4" />
+            <Settings className="h-3.5 w-3.5" />
           </button>
         </div>
       </header>
@@ -362,39 +367,39 @@ export default function App() {
       <div
         className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium ${
           isMonevTab
-            ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-            : 'border-amber-200 bg-amber-50 text-amber-800'
+            ? 'border-hairline bg-accent-soft text-accent'
+            : 'border-warn-border bg-warn-soft text-warn-ink'
         }`}
       >
         <span
           className={`h-2 w-2 shrink-0 rounded-full ${
-            isMonevTab ? 'bg-emerald-500' : 'bg-amber-500'
+            isMonevTab ? 'bg-accent' : 'bg-amber-500'
           }`}
         />
         <span>
           {isMonevTab
-            ? 'Siap mengisi form Monev otomatis'
-            : 'Buka halaman Monev untuk auto-fill, atau copy manual'}
+            ? 'Terhubung ke halaman Monev'
+            : 'Buka halaman Monev untuk auto-fill, atau salin manual'}
         </span>
       </div>
 
-      <form onSubmit={handleGenerate} className="space-y-2.5">
+      <form onSubmit={handleGenerate} className="space-y-3">
         <div>
-          <span className="block text-xs font-semibold text-slate-700">Jenis Kehadiran</span>
-          <div className="mt-1 grid grid-cols-2 gap-1.5">
+          <span className="block text-xs font-medium text-ink">Jenis Kehadiran</span>
+          <div className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg bg-tray p-1">
             {ATTENDANCE_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
                 type="button"
                 onClick={() => setAttendanceType(opt.value)}
-                className={`rounded-lg border px-2.5 py-1.5 text-left transition cursor-pointer ${
+                className={`rounded-md px-2.5 py-1.5 text-left transition-colors cursor-pointer ${
                   attendanceType === opt.value
-                    ? 'border-blue-600 bg-blue-50 text-blue-800'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'bg-surface text-ink shadow-xs'
+                    : 'text-ink-muted hover:text-ink'
                 }`}
               >
-                <div className="text-xs font-semibold">{opt.label}</div>
-                <div className="text-[10px] text-slate-500">{opt.hint}</div>
+                <div className="text-[11px] font-semibold leading-tight">{opt.label}</div>
+                <div className="mt-0.5 text-[10px] text-ink-muted">{opt.hint}</div>
               </button>
             ))}
           </div>
@@ -402,22 +407,22 @@ export default function App() {
 
         <div>
           <div className="flex items-center justify-between">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-medium text-ink">
               {activeAttendanceMeta.inputLabel}
             </label>
-            <span className="text-[10px] text-slate-400">Output min. 100 kar/kolom</span>
+            <span className="text-[10px] tabular-nums text-ink-muted">Min. 100 kar/kolom</span>
           </div>
           <textarea
             rows={4}
             value={rawInput}
             onChange={(e) => setRawInput(e.target.value)}
             placeholder={activeAttendanceMeta.placeholder}
-            className="mt-1 w-full resize-none rounded-xl border border-slate-300 bg-white p-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+            className="mt-1.5 w-full resize-none rounded-lg border border-hairline bg-surface p-2.5 text-xs leading-relaxed text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"
           />
         </div>
 
         {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <div className="rounded-lg border border-danger-border bg-danger-soft px-3 py-2 text-xs text-danger-ink">
             {error}
           </div>
         )}
@@ -425,17 +430,17 @@ export default function App() {
         <button
           type="submit"
           disabled={generating}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-accent-hover disabled:opacity-60 cursor-pointer"
         >
           {generating ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
               <span>Menyusun Laporan...</span>
             </>
           ) : (
             <>
-              <Sparkles className="h-4 w-4" />
-              <span>{isMonevTab ? 'Generate & Isi Form' : 'Generate Laporan'}</span>
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>{isMonevTab ? 'Generate dan Isi Form' : 'Generate Laporan'}</span>
             </>
           )}
         </button>

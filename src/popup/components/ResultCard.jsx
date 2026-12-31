@@ -4,8 +4,8 @@ import { ATTENDANCE_TYPES, MIN_FIELD_LENGTH } from '../../types/index.js';
 import { FIELDS_BY_ATTENDANCE_UI } from '../constants.js';
 
 /**
- * Kartu preview hasil generate AI lengkap dengan indikator panjang (>= 100 karakter)
- * dan tombol Copy per bagian sebagai fallback manual.
+ * Kartu preview hasil generate AI bergaya spec-sheet dengan garis pemisah tipis,
+ * indikator panjang karakter (tabular-nums), dan tombol Copy per bagian.
  * @param {{
  *   report: import('../../types/index.js').GeneratedReport,
  *   fillNotice?: { type: 'success' | 'warning', text: string } | null,
@@ -28,73 +28,77 @@ export default function ResultCard({ report, fillNotice, onReset }) {
   }
 
   return (
-    <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3">
+    <div className="overflow-hidden rounded-lg border border-hairline bg-surface">
       {fillNotice && (
         <div
-          className={`rounded-lg px-2.5 py-2 text-[11px] font-medium ${
+          className={`border-b px-3 py-2 text-[11px] font-medium leading-snug ${
             fillNotice.type === 'success'
-              ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
-              : 'border border-amber-200 bg-amber-50 text-amber-800'
+              ? 'border-hairline bg-accent-soft text-accent'
+              : 'border-warn-border bg-warn-soft text-warn-ink'
           }`}
         >
           {fillNotice.text}
         </div>
       )}
 
-      {fields.map(({ key, label }) => {
-        const value = report[key] || '';
-        const isCopied = copiedKey === key;
-        const meetsMinLength = value.length >= MIN_FIELD_LENGTH;
+      <div className="divide-y divide-hairline">
+        {fields.map(({ key, label }) => {
+          const value = report[key] || '';
+          const isCopied = copiedKey === key;
+          const meetsMinLength = value.length >= MIN_FIELD_LENGTH;
 
-        return (
-          <div key={key} className="rounded-lg border border-slate-100 bg-slate-50/80 p-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-semibold text-slate-700">{label}</span>
-                <span
-                  className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
-                    meetsMinLength
-                      ? 'bg-emerald-100 text-emerald-700'
-                      : 'bg-amber-100 text-amber-800'
-                  }`}
+          return (
+            <div key={key} className="p-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-semibold text-ink">{label}</span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
+                      meetsMinLength
+                        ? 'bg-accent-soft text-accent'
+                        : 'bg-warn-soft text-warn-ink'
+                    }`}
+                  >
+                    {value.length} kar{meetsMinLength ? '' : ` (<${MIN_FIELD_LENGTH})`}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(key, value)}
+                  className="inline-flex items-center gap-1 rounded border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink transition-colors hover:bg-tray cursor-pointer"
                 >
-                  {value.length} kar{meetsMinLength ? '' : ` (<${MIN_FIELD_LENGTH})`}
-                </span>
+                  {isCopied ? (
+                    <>
+                      <Check className="h-3 w-3 text-accent" />
+                      <span className="text-accent">Disalin</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3 text-ink-muted" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => handleCopy(key, value)}
-                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-blue-600 hover:bg-blue-50 cursor-pointer"
-              >
-                {isCopied ? (
-                  <>
-                    <Check className="h-3 w-3 text-emerald-600" />
-                    <span className="text-emerald-700">Disalin</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3 w-3" />
-                    <span>Copy</span>
-                  </>
-                )}
-              </button>
+              <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-ink/90">
+                {value}
+              </p>
             </div>
-            <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-800">
-              {value}
-            </p>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
 
       {onReset && (
-        <button
-          type="button"
-          onClick={onReset}
-          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-medium text-slate-600 transition hover:bg-slate-100 cursor-pointer"
-        >
-          <RotateCcw className="h-3 w-3" />
-          <span>Buat Baru / Bersihkan Hasil</span>
-        </button>
+        <div className="border-t border-hairline bg-canvas px-3 py-2">
+          <button
+            type="button"
+            onClick={onReset}
+            className="flex w-full items-center justify-center gap-1.5 rounded-md py-1 text-[11px] font-medium text-ink-muted transition-colors hover:text-ink cursor-pointer"
+          >
+            <RotateCcw className="h-3 w-3" />
+            <span>Buat Baru / Bersihkan Hasil</span>
+          </button>
+        </div>
       )}
     </div>
   );

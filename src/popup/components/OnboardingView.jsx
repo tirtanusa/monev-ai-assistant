@@ -1,4 +1,4 @@
-import { ShieldCheck, Sparkles, CheckCircle2, ArrowRight } from 'lucide-react';
+import { ShieldCheck, ArrowRight } from 'lucide-react';
 
 /**
  * Layar pengantar (Welcome / Onboarding) untuk pengguna pertama kali.
@@ -6,60 +6,61 @@ import { ShieldCheck, Sparkles, CheckCircle2, ArrowRight } from 'lucide-react';
  */
 export default function OnboardingView({ onStart }) {
   return (
-    <div className="flex flex-col gap-4 p-4">
-      <div className="rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 p-4 text-white shadow-sm">
-        <div className="flex items-center gap-2 text-xs font-medium text-blue-100">
-          <Sparkles className="h-4 w-4" />
-          <span>Selamat Datang</span>
-        </div>
-        <h1 className="mt-1 text-base font-bold leading-snug">
-          Monev Maganghub AI Assistant
-        </h1>
-        <p className="mt-1 text-xs text-blue-100 leading-relaxed">
-          Ubah poin aktivitas singkat menjadi laporan harian rapi dalam hitungan detik.
-        </p>
-      </div>
-
-      <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3.5 text-xs text-slate-700">
-        <h2 className="font-semibold text-slate-900">Cara Kerja (3 Langkah):</h2>
-        <ol className="space-y-2">
-          <li className="flex gap-2">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 font-semibold text-blue-700">1</span>
-            <span>Tulis poin singkat pekerjaan hari ini di Popup.</span>
-          </li>
-          <li className="flex gap-2">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 font-semibold text-blue-700">2</span>
-            <span>Gemini AI menyusun 3 kolom: <strong>Uraian</strong>, <strong>Pembelajaran</strong>, dan <strong>Kendala</strong>.</span>
-          </li>
-          <li className="flex gap-2">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 font-semibold text-blue-700">3</span>
-            <span>Form terisi otomatis. Anda tetap meninjau dan menekan <strong>Submit</strong> sendiri.</span>
-          </li>
-        </ol>
-      </div>
-
-      <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-900">
-        <div className="flex items-start gap-2">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-          <p>
-            <strong>Privasi Terjaga:</strong> Gemini API Key Anda hanya disimpan di browser lokal (<code>chrome.storage.local</code>) dan tidak pernah dikirim ke server pihak ketiga selain Google Gemini.
+    <div className="flex min-h-[420px] flex-col justify-between p-5">
+      <div className="space-y-5">
+        <div className="border-b border-hairline pb-4">
+          <div className="inline-flex items-center gap-1.5 rounded-md bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
+            <span>Monev Maganghub</span>
+          </div>
+          <h1 className="mt-2.5 text-lg font-semibold tracking-tight text-ink">
+            Asisten Laporan Harian
+          </h1>
+          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+            Ubah catatan singkat pekerjaan menjadi isian laporan terstruktur, lalu masukkan ke form portal tanpa menekan Submit otomatis.
           </p>
         </div>
-        <div className="flex items-start gap-2">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-          <p>
-            <strong>Tips Pengisian Profil:</strong> Sesuaikan <strong>Posisi (Role)</strong> dan <strong>Divisi</strong> dengan posisi magang Anda di akun Maganghub agar gaya bahasa AI akurat.
-          </p>
+
+        <div className="divide-y divide-hairline border-y border-hairline bg-surface px-3.5 text-xs">
+          <div className="py-2.5">
+            <div className="font-semibold text-ink">Tulis poin singkat</div>
+            <p className="mt-0.5 text-ink-muted">
+              Pilih status kehadiran lalu catat pekerjaan atau alasan hari ini.
+            </p>
+          </div>
+          <div className="py-2.5">
+            <div className="font-semibold text-ink">AI menyusun sesuai batas portal</div>
+            <p className="mt-0.5 text-ink-muted">
+              Setiap kolom dirumuskan minimal 100 karakter sesuai profil magang Anda.
+            </p>
+          </div>
+          <div className="py-2.5">
+            <div className="font-semibold text-ink">Tinjau dan kirim sendiri</div>
+            <p className="mt-0.5 text-ink-muted">
+              Form terisi otomatis, tetapi keputusan Submit tetap di tangan Anda.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-2.5 rounded-lg border border-hairline bg-surface p-3 text-xs text-ink-muted">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+          <div className="space-y-1 leading-relaxed">
+            <p>
+              <strong className="font-medium text-ink">Privasi lokal:</strong> API Key dan riwayat hanya disimpan di browser Anda, tanpa server perantara.
+            </p>
+            <p>
+              <strong className="font-medium text-ink">Tips profil:</strong> Samakan Posisi dan Divisi dengan akun Maganghub agar istilah laporan tepat.
+            </p>
+          </div>
         </div>
       </div>
 
       <button
         type="button"
         onClick={onStart}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 cursor-pointer"
+        className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-accent-hover cursor-pointer"
       >
-        <span>Mulai Setup</span>
-        <ArrowRight className="h-4 w-4" />
+        <span>Mulai Pengaturan</span>
+        <ArrowRight className="h-3.5 w-3.5" />
       </button>
     </div>
   );
