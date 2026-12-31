@@ -7,6 +7,7 @@ import {
   getStorageState,
   markOnboardingSeen,
   saveLastDraft,
+  saveLastView,
   saveSettings,
 } from '../services/storage.js';
 import { generateMonevReport } from '../services/gemini.js';
@@ -78,6 +79,13 @@ export default function App() {
   const activeAttendanceMeta = ATTENDANCE_OPTIONS.find((o) => o.value === attendanceType)
     || ATTENDANCE_OPTIONS[0];
 
+  const VALID_VIEWS = new Set(['onboarding', 'settings', 'generator', 'history']);
+
+  function navigateTo(nextView) {
+    setView(nextView);
+    saveLastView(nextView).catch(() => {});
+  }
+
   useEffect(() => {
     async function syncActiveTab() {
       const [currentTab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -104,7 +112,9 @@ export default function App() {
         }
 
         if (!state.geminiApiKey) {
-          setView(state.hasSeenOnboarding ? 'settings' : 'onboarding');
+          setView(state.hasSeenOnboarding || state.lastView === 'settings' ? 'settings' : 'onboarding');
+        } else if (VALID_VIEWS.has(state.lastView) && state.lastView !== 'onboarding') {
+          setView(state.lastView);
         } else {
           setView('generator');
         }
@@ -135,7 +145,7 @@ export default function App() {
 
   async function handleStartOnboarding() {
     await markOnboardingSeen();
-    setView('settings');
+    navigateTo('settings');
   }
 
   async function handleSaveSettings(data) {
@@ -143,7 +153,7 @@ export default function App() {
     setApiKey(data.geminiApiKey);
     setProfile(data.profile);
     setError('');
-    setView('generator');
+    navigateTo('generator');
   }
 
   async function handleGenerate(e) {
@@ -238,7 +248,7 @@ export default function App() {
       fillNotice: notice,
       updatedAt: new Date().toISOString(),
     });
-    setView('generator');
+    navigateTo('generator');
   }
 
   async function handleResetDraft() {
@@ -289,7 +299,7 @@ export default function App() {
         initialApiKey={apiKey}
         initialProfile={profile}
         canGoBack={Boolean(apiKey)}
-        onBack={() => setView('generator')}
+        onBack={() => navigateTo('generator')}
         onSave={handleSaveSettings}
       />
     );
@@ -299,7 +309,7 @@ export default function App() {
     return (
       <HistoryDrawer
         logs={recentLogs}
-        onBack={() => setView('generator')}
+        onBack={() => navigateTo('generator')}
         onSelectLog={handleSelectHistoryLog}
         onClear={handleClearHistory}
       />
@@ -330,7 +340,7 @@ export default function App() {
           )}
           <button
             type="button"
-            onClick={() => setView('history')}
+            onClick={() => navigateTo('history')}
             className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-200/70 cursor-pointer"
             title="Riwayat Terakhir"
             aria-label="Riwayat Terakhir"
@@ -339,7 +349,7 @@ export default function App() {
           </button>
           <button
             type="button"
-            onClick={() => setView('settings')}
+            onClick={() => navigateTo('settings')}
             className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-200/70 cursor-pointer"
             title="Pengaturan"
             aria-label="Pengaturan"

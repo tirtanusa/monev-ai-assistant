@@ -15,6 +15,7 @@ export async function getStorageState() {
     STORAGE_KEYS.RECENT_LOGS,
     STORAGE_KEYS.HAS_SEEN_ONBOARDING,
     STORAGE_KEYS.LAST_DRAFT,
+    STORAGE_KEYS.LAST_VIEW,
   ]);
 
   const rawProfile = data[STORAGE_KEYS.PROFILE];
@@ -37,6 +38,7 @@ export async function getStorageState() {
     recentLogs,
     hasSeenOnboarding: Boolean(data[STORAGE_KEYS.HAS_SEEN_ONBOARDING]),
     lastDraft: data[STORAGE_KEYS.LAST_DRAFT] || null,
+    lastView: typeof data[STORAGE_KEYS.LAST_VIEW] === 'string' ? data[STORAGE_KEYS.LAST_VIEW] : '',
   };
 }
 
@@ -128,4 +130,15 @@ export async function saveLastDraft(draft) {
  */
 export async function clearLastDraft() {
   await chrome.storage.local.remove(STORAGE_KEYS.LAST_DRAFT);
+}
+
+/**
+ * Menyimpan nama halaman terakhir yang dibuka pengguna.
+ * @param {string} view
+ * @returns {Promise<void>}
+ */
+export async function saveLastView(view) {
+  await chrome.storage.local.set({
+    [STORAGE_KEYS.LAST_VIEW]: view,
+  });
 }

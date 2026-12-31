@@ -50,6 +50,7 @@
  * @property {LogEntry[]} recentLogs - Maksimal 5 riwayat generate terakhir
  * @property {boolean} hasSeenOnboarding - Penanda apakah layar intro sudah dilewati
  * @property {LastDraft | null} lastDraft - Hasil generate terakhir agar tidak hilang saat popup tertutup
+ * @property {string} [lastView] - Halaman terakhir yang dibuka pengguna
  */
 
 /**
@@ -88,6 +89,7 @@ export const STORAGE_KEYS = Object.freeze({
   RECENT_LOGS: 'recentLogs',
   HAS_SEEN_ONBOARDING: 'hasSeenOnboarding',
   LAST_DRAFT: 'lastDraft',
+  LAST_VIEW: 'lastView',
 });
 
 /** @type {UserProfile} */
