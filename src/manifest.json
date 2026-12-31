@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Monev Maganghub AI Assistant",
+  "version": "1.0.0",
+  "description": "Asisten AI (BYOK Gemini) untuk menyusun dan mengisi laporan harian di monev.maganghub.kemnaker.go.id secara aman.",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://monev.maganghub.kemnaker.go.id/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_title": "Monev Maganghub AI Assistant"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://monev.maganghub.kemnaker.go.id/*"
+      ],
+      "js": [
+        "src/content/index.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

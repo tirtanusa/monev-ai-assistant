@@ -8,9 +8,9 @@ Daftar task pengembangan MVP v1.0 berdasarkan [PRD.md](./PRD.md), [DESIGN.md](./
 
 ## Task 1: Inisialisasi Proyek & Konfigurasi Manifest V3
 - [x] Buat `tasks.md`, `.gitignore`, inisialisasi Git, dan buat repositori GitHub public (`monev-ai-assistant`).
-- [ ] Inisialisasi `package.json` dengan Vite, React 18+, JavaScript, Tailwind CSS, dan `@crxjs/vite-plugin` (atau konfigurasi multi-entry Vite untuk MV3).
-- [ ] Buat `src/manifest.json` (Manifest V3) dengan permission minimal (`storage`, `activeTab`) dan `host_permissions` terbatas ke `https://monev.maganghub.kemnaker.go.id/*` serta `https://generativelanguage.googleapis.com/*`.
-- [ ] Verifikasi `npm run build` menghasilkan folder `dist/` yang valid untuk Chrome Extension MV3.
+- [x] Inisialisasi `package.json` dengan Vite, React 18+, JavaScript, Tailwind CSS, dan `@crxjs/vite-plugin` (atau konfigurasi multi-entry Vite untuk MV3).
+- [x] Buat `src/manifest.json` (Manifest V3) dengan permission minimal (`storage`, `activeTab`) dan `host_permissions` terbatas ke `https://monev.maganghub.kemnaker.go.id/*` serta `https://generativelanguage.googleapis.com/*`.
+- [x] Verifikasi `npm run build` menghasilkan folder `dist/` yang valid untuk Chrome Extension MV3.
 
 ## Task 2: Skema Data (JSDoc) & Storage Service (`chrome.storage.local`)
 - [ ] Buat `src/types/index.js` (dengan JSDoc `@typedef`) untuk `ToneStyle`, `UserProfile`, `LogEntry`, `StorageSchema`, serta payload pesan antara Popup dan Content Script (`FillFormMessage`, `FillFormResponse`).
