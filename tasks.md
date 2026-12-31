@@ -18,9 +18,9 @@ Daftar task pengembangan MVP v1.0 berdasarkan [PRD.md](./PRD.md), [DESIGN.md](./
 - [x] Pastikan tidak ada `console.log` yang mencetak API key.
 
 ## Task 3: Integrasi Google Gemini REST API
-- [ ] Buat `src/services/gemini.js` menggunakan `fetch` langsung ke endpoint REST `generateContent` (model default `gemini-2.5-flash`) dengan `responseMimeType: "application/json"` dan `responseSchema` wajib (`uraian_aktivitas`, `pembelajaran`, `kendala`).
-- [ ] Susun *system instruction* dan konteks prompt (profil magang + 3–5 riwayat terakhir agar tidak repetitif).
-- [ ] Tangani error HTTP (`401`/`403`/`429`/network) dengan pesan Bahasa Indonesia yang jelas.
+- [x] Buat `src/services/gemini.js` menggunakan `fetch` langsung ke endpoint REST `generateContent` (model default `gemini-2.5-flash`) dengan `responseMimeType: "application/json"` dan `responseSchema` wajib (`uraian_aktivitas`, `pembelajaran`, `kendala`).
+- [x] Susun *system instruction* dan konteks prompt (profil magang + 3–5 riwayat terakhir agar tidak repetitif).
+- [x] Tangani error HTTP (`401`/`403`/`429`/network) dengan pesan Bahasa Indonesia yang jelas.
 
 ## Task 4: Content Script & DOM Injection (`monev.maganghub.kemnaker.go.id`)
 - [ ] Buat konfigurasi selector terpisah di `src/content/selectors.js` (berstatus configurable/TBD sampai diverifikasi di portal target).
