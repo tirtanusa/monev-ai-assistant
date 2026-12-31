@@ -7,6 +7,15 @@ const FIELDS_BY_ATTENDANCE = Object.freeze({
 });
 
 /**
+ * Jeda singkat async agar Vue/Vuetify selesai me-render menu atau field dinamis.
+ * @param {number} ms
+ * @returns {Promise<void>}
+ */
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
  * Mengecek apakah elemen terlihat di halaman (tidak tersembunyi oleh v-show/display:none).
  * @param {HTMLElement} el
  * @returns {boolean}
@@ -32,6 +41,21 @@ function getAriaLabelText(el) {
 }
 
 /**
+ * Mencari elemen pertama yang cocok dari daftar kandidat selector.
+ * @param {readonly string[]} candidates
+ * @returns {HTMLElement | null}
+ */
+function findElement(candidates) {
+  for (const selector of candidates) {
+    const el = document.querySelector(selector);
+    if (el instanceof HTMLElement) {
+      return el;
+    }
+  }
+  return null;
+}
+
+/**
  * Mencari elemen field dengan strategi berlapis:
  * 1. Selector CSS (`MONEV_SELECTORS`)
  * 2. Atribut `aria-labelledby` pada textarea (Vuetify 3)
@@ -43,17 +67,12 @@ function getAriaLabelText(el) {
  * @returns {HTMLElement | null}
  */
 function findFieldElement(fieldKey, fieldIndex, expectedCount) {
-  const candidates = MONEV_SELECTORS[fieldKey] || [];
-  for (const selector of candidates) {
-    const el = document.querySelector(selector);
-    if (el instanceof HTMLElement) {
-      return el;
-    }
-  }
+  const el = findElement(MONEV_SELECTORS[fieldKey] || []);
+  if (el) return el;
 
   const keywords = LABEL_KEYWORDS[fieldKey] || [];
   const visibleTextareas = Array.from(document.querySelectorAll('form textarea, textarea.v-field__input, textarea'))
-    .filter((el) => el instanceof HTMLTextAreaElement && isVisible(el));
+    .filter((ta) => ta instanceof HTMLTextAreaElement && isVisible(ta));
 
   if (keywords.length > 0) {
     for (const ta of visibleTextareas) {
@@ -88,21 +107,6 @@ function findFieldElement(fieldKey, fieldIndex, expectedCount) {
 }
 
 /**
- * Mencari elemen non-textarea (radio/checkbox) dari daftar kandidat selector.
- * @param {readonly string[]} candidates
- * @returns {HTMLElement | null}
- */
-function findElement(candidates) {
-  for (const selector of candidates) {
-    const el = document.querySelector(selector);
-    if (el instanceof HTMLElement) {
-      return el;
-    }
-  }
-  return null;
-}
-
-/**
  * Mengisi nilai input/textarea menggunakan native value setter agar terdeteksi
  * oleh framework modern (React, Vue/Vuetify, Livewire), lalu dispatch event input & change.
  * @param {HTMLInputElement | HTMLTextAreaElement} element
@@ -125,21 +129,44 @@ function setNativeValue(element, value) {
 }
 
 /**
- * Memilih opsi jenis kehadiran jika elemen radio ditemukan di halaman.
+ * Memastikan dropdown `v-select` Vuetify 3 sesuai dengan jenis kehadiran yang dipilih.
  * @param {import('../types/index.js').AttendanceType} attendanceType
+ * @returns {Promise<void>}
  */
-function selectAttendanceOption(attendanceType) {
-  const selectorKey = attendanceType === ATTENDANCE_TYPES.TIDAK_HADIR
-    ? 'attendance_tidak_hadir'
-    : 'attendance_hadir';
-  const radio = findElement(MONEV_SELECTORS[selectorKey]);
+async function ensureAttendanceSelected(attendanceType) {
+  const textEl = findElement(MONEV_SELECTORS.attendance_select_text);
+  const currentValue = (
+    textEl instanceof HTMLInputElement ? textEl.value : textEl?.textContent || ''
+  ).toLowerCase().trim();
 
-  if (radio instanceof HTMLInputElement && radio.type === 'radio' && !radio.checked) {
-    radio.click();
-    if (!radio.checked) {
-      radio.checked = true;
-      radio.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+  const wantsTidakHadir = attendanceType === ATTENDANCE_TYPES.TIDAK_HADIR;
+  const alreadyMatches = wantsTidakHadir
+    ? currentValue.includes('tidak')
+    : (currentValue.includes('hadir') && !currentValue.includes('tidak'));
+
+  if (alreadyMatches) return;
+
+  const trigger = findElement(MONEV_SELECTORS.attendance_select_trigger);
+  if (!trigger) return;
+
+  trigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+  trigger.click();
+  await wait(120);
+
+  const menuSelector = MONEV_SELECTORS.attendance_menu_items.join(', ');
+  const options = Array.from(document.querySelectorAll(menuSelector))
+    .filter((item) => item instanceof HTMLElement && isVisible(item));
+
+  const targetOption = options.find((item) => {
+    const label = (item.textContent || '').toLowerCase();
+    return wantsTidakHadir
+      ? label.includes('tidak')
+      : (label.includes('hadir') && !label.includes('tidak'));
+  });
+
+  if (targetOption instanceof HTMLElement) {
+    targetOption.click();
+    await wait(180);
   }
 }
 
@@ -168,11 +195,11 @@ function ensureChecked(checkbox) {
  * Mengisi kolom form Monev secara aman (human-in-the-loop, TANPA auto-submit).
  * Menyesuaikan jumlah kolom berdasarkan jenis kehadiran (3 kolom hadir / 1 kolom tidak hadir).
  * @param {import('../types/index.js').GeneratedReport} payload
- * @returns {import('../types/index.js').FillFormResponse}
+ * @returns {Promise<import('../types/index.js').FillFormResponse>}
  */
-function fillMonevForm(payload) {
+async function fillMonevForm(payload) {
   const attendanceType = payload?.attendanceType || ATTENDANCE_TYPES.HADIR;
-  selectAttendanceOption(attendanceType);
+  await ensureAttendanceSelected(attendanceType);
 
   const targetFields = FIELDS_BY_ATTENDANCE[attendanceType] || FIELDS_BY_ATTENDANCE[ATTENDANCE_TYPES.HADIR];
   /** @type {string[]} */
@@ -228,17 +255,19 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
 
   if (message?.type === MESSAGE_TYPES.FILL_MONEV_FORM) {
-    try {
-      const result = fillMonevForm(message.payload);
-      sendResponse(result);
-    } catch {
-      sendResponse({
-        ok: false,
-        reason: 'UNKNOWN_ERROR',
-        message: 'Terjadi kesalahan saat mengisi form. Gunakan tombol Copy manual.',
-      });
-    }
-    return false;
+    (async () => {
+      try {
+        const result = await fillMonevForm(message.payload);
+        sendResponse(result);
+      } catch {
+        sendResponse({
+          ok: false,
+          reason: 'UNKNOWN_ERROR',
+          message: 'Terjadi kesalahan saat mengisi form. Gunakan tombol Copy manual.',
+        });
+      }
+    })();
+    return true;
   }
 
   return false;

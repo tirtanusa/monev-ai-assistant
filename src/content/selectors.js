@@ -1,15 +1,21 @@
 /**
  * Konfigurasi selector DOM untuk form laporan harian di monev.maganghub.kemnaker.go.id.
- * Portal target menggunakan Vuetify 3 (`textarea.v-field__input`, `id="input-v-*"`).
+ * Portal target menggunakan Vuetify 3 (`v-select`, `textarea.v-field__input`, `input[type="checkbox"]`).
  */
 export const MONEV_SELECTORS = Object.freeze({
-  attendance_hadir: [
-    'input[type="radio"][value*="hadir" i]:not([value*="tidak" i])',
-    'input[type="radio"][id*="hadir" i]:not([id*="tidak" i])',
+  attendance_select_trigger: [
+    '.v-select .v-field',
+    '.v-select input[role="combobox"]',
+    'input[role="combobox"][aria-controls^="menu-v-"]',
   ],
-  attendance_tidak_hadir: [
-    'input[type="radio"][value*="tidak" i]',
-    'input[type="radio"][id*="tidak" i]',
+  attendance_select_text: [
+    '.v-select .v-select__selection-text',
+    '.v-select input[role="combobox"]',
+  ],
+  attendance_menu_items: [
+    '.v-overlay--active .v-list-item',
+    '.v-menu .v-list-item',
+    '[role="listbox"] [role="option"]',
   ],
   uraian_aktivitas: [
     'textarea[placeholder*="uraian aktivitas" i]',
@@ -46,9 +52,9 @@ export const MONEV_SELECTORS = Object.freeze({
     'form textarea',
   ],
   confirm_checkbox: [
-    'input[type="checkbox"][name*="konfirmasi" i]',
-    'input[type="checkbox"][name*="setuju" i]',
-    'input[type="checkbox"][id*="konfirmasi" i]',
+    'input[type="checkbox"][aria-label*="meninjau" i]',
+    'input[type="checkbox"][aria-label*="benar" i]',
+    'input[type="checkbox"][id^="checkbox-v-"]',
     '.v-checkbox input[type="checkbox"]',
     'form input[type="checkbox"]',
   ],
