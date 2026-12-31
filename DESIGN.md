@@ -68,7 +68,7 @@ export interface StorageSchema {
 ## 4. Desain Integrasi Gemini API
 
 ### Endpoint & Model
-- **Model Default:** `gemini-2.5-flash` (cepat, hemat token, mendukung structured output JSON dengan baik).
+- **Model Default:** `gemini-helium` (cepat, hemat token, mendukung structured output JSON dengan baik).
 - **Auth:** Header `x-goog-api-key: <API_KEY>` atau query parameter sesuai spesifikasi REST Gemini API.
 
 ### System Instruction & Prompt Context

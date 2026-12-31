@@ -1,6 +1,6 @@
 import { ATTENDANCE_TYPES, MIN_FIELD_LENGTH } from '../types/index.js';
 
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODEL = 'gemini-helium';
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 const TONE_GUIDANCE = Object.freeze({
@@ -13,6 +13,7 @@ const HTTP_ERROR_MAP = Object.freeze({
   400: 'Permintaan ke Gemini API tidak valid. Periksa kembali catatan atau pengaturan Anda.',
   401: 'Gemini API Key tidak valid. Silakan periksa kembali key Anda di halaman Pengaturan.',
   403: 'Akses Gemini API ditolak (403). Pastikan API Key aktif dan memiliki izin Generative Language API.',
+  404: `Model Gemini (${GEMINI_MODEL}) tidak ditemukan atau tidak tersedia untuk API Key ini (404).`,
   429: 'Kuota atau batas permintaan Gemini API habis (429). Tunggu beberapa saat atau cek kuota di Google AI Studio.',
 });
 
@@ -187,8 +188,17 @@ export async function generateMonevReport({
   }
 
   if (!response.ok) {
+    let apiDetail = '';
+    try {
+      const errBody = await response.json();
+      if (typeof errBody?.error?.message === 'string') {
+        apiDetail = ` (${errBody.error.message})`;
+      }
+    } catch {
+      // Abaikan jika body error bukan JSON
+    }
     const mappedMessage = HTTP_ERROR_MAP[response.status];
-    throw new Error(mappedMessage || `Gemini API mengembalikan error (HTTP ${response.status}).`);
+    throw new Error(mappedMessage ? `${mappedMessage}${response.status === 404 ? apiDetail : ''}` : `Gemini API mengembalikan error (HTTP ${response.status})${apiDetail}.`);
   }
 
   const data = await response.json();
