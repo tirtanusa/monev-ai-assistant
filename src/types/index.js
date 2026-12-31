@@ -11,6 +11,7 @@
  * @property {string} role - Posisi/peran magang (mis. "Full-Stack Web Developer")
  * @property {string} [division] - Divisi magang opsional (mis. "Engineering / IT")
  * @property {ToneStyle} tone - Gaya bahasa penulisan laporan
+ * @property {string} [customSystemInstruction] - Aturan/konteks tambahan dari pengguna
  */
 
 /**
@@ -97,6 +98,7 @@ export const DEFAULT_PROFILE = Object.freeze({
   role: '',
   division: '',
   tone: 'semi-formal',
+  customSystemInstruction: '',
 });
 
 export const MESSAGE_TYPES = Object.freeze({

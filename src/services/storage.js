@@ -24,6 +24,9 @@ export async function getStorageState() {
     role: typeof rawProfile?.role === 'string' ? rawProfile.role : DEFAULT_PROFILE.role,
     division: typeof rawProfile?.division === 'string' ? rawProfile.division : DEFAULT_PROFILE.division,
     tone: rawProfile?.tone || DEFAULT_PROFILE.tone,
+    customSystemInstruction: typeof rawProfile?.customSystemInstruction === 'string'
+      ? rawProfile.customSystemInstruction
+      : DEFAULT_PROFILE.customSystemInstruction,
   };
 
   const recentLogs = Array.isArray(data[STORAGE_KEYS.RECENT_LOGS])
@@ -55,6 +58,7 @@ export async function saveSettings({ geminiApiKey, profile, hasSeenOnboarding })
       role: profile.role.trim(),
       division: (profile.division || '').trim(),
       tone: profile.tone || DEFAULT_PROFILE.tone,
+      customSystemInstruction: (profile.customSystemInstruction || '').trim(),
     },
   };
 

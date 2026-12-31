@@ -28,6 +28,9 @@ export default function SettingsView({
   const [role, setRole] = useState(initialProfile.role || '');
   const [division, setDivision] = useState(initialProfile.division || '');
   const [tone, setTone] = useState(initialProfile.tone || 'semi-formal');
+  const [customSystemInstruction, setCustomSystemInstruction] = useState(
+    initialProfile.customSystemInstruction || ''
+  );
   const [showKey, setShowKey] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -54,6 +57,7 @@ export default function SettingsView({
           role: role.trim(),
           division: division.trim(),
           tone,
+          customSystemInstruction: customSystemInstruction.trim(),
         },
       });
     } catch (err) {
@@ -200,6 +204,22 @@ export default function SettingsView({
             </button>
           ))}
         </div>
+      </div>
+
+      <div>
+        <label className="block text-xs font-semibold text-slate-700">
+          System Instruction Tambahan <span className="font-normal text-slate-400">(Opsional)</span>
+        </label>
+        <textarea
+          rows={3}
+          value={customSystemInstruction}
+          onChange={(e) => setCustomSystemInstruction(e.target.value)}
+          placeholder="Tempel rules, konteks proyek, atau gaya bahasa dari chat LLM Anda sebelumnya..."
+          className="mt-1 w-full resize-y rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+        />
+        <p className="mt-1 text-[10px] text-slate-500">
+          Aturan dasar (format JSON &amp; min. 100 karakter) tetap aktif secara otomatis.
+        </p>
       </div>
 
       <button

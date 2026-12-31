@@ -129,6 +129,17 @@ function parseAndValidateReport(rawText, attendanceType) {
 }
 
 /**
+ * Menggabungkan system instruction bawaan dengan aturan tambahan pengguna (jika ada).
+ * @param {string} [customInstruction]
+ * @returns {string}
+ */
+function buildSystemInstruction(customInstruction) {
+  const trimmed = customInstruction?.trim();
+  if (!trimmed) return SYSTEM_INSTRUCTION;
+  return `${SYSTEM_INSTRUCTION}\n\nInstruksi Tambahan dari Pengguna:\n${trimmed}`;
+}
+
+/**
  * Memanggil Gemini REST API (`generateContent`) untuk menghasilkan laporan terstruktur JSON.
  * API Key hanya dikirim melalui header `x-goog-api-key` langsung ke `generativelanguage.googleapis.com`.
  * @param {{
@@ -168,7 +179,7 @@ export async function generateMonevReport({
       },
       body: JSON.stringify({
         system_instruction: {
-          parts: [{ text: SYSTEM_INSTRUCTION }],
+          parts: [{ text: buildSystemInstruction(profile.customSystemInstruction) }],
         },
         contents: [
           {
