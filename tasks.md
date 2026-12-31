@@ -36,6 +36,6 @@ Daftar task pengembangan MVP v1.0 berdasarkan [PRD.md](./PRD.md), [DESIGN.md](./
 - [x] **Riwayat Lokal:** Drawer/panel untuk melihat 3–5 hasil generate terakhir dan menyalin ulang jika diperlukan.
 
 ## Task 6: Verifikasi Akhir & Uji Coba Ekstensi
-- [ ] Jalankan `npm run build` dan pastikan zero bundler error.
-- [ ] Periksa `dist/manifest.json` dan pastikan tidak ada API key hardcoded atau log sensitif.
-- [ ] Siapkan panduan singkat memuat ekstensi (*Load unpacked* dari `dist/`) di Chrome serta verifikasi selector DOM di `monev.maganghub.kemnaker.go.id`.
+- [x] Jalankan `npm run build` dan pastikan zero bundler error.
+- [x] Periksa `dist/manifest.json` dan pastikan tidak ada API key hardcoded atau log sensitif.
+- [x] Siapkan panduan singkat memuat ekstensi (*Load unpacked* dari `dist/`) di Chrome serta verifikasi selector DOM di `monev.maganghub.kemnaker.go.id`.
