@@ -5,7 +5,7 @@ Extension menggunakan arsitektur **Chrome Extension Manifest V3** dengan dua kom
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│  Popup UI (Vite + React + TypeScript + Tailwind CSS)     │
+│  Popup UI (Vite + React + JavaScript + Tailwind CSS)     │
 │  - Setup Page (Gemini API Key, Profil, Gaya Bahasa)      │
 │  - Main Page (Input singkat, Generate, Preview/Fallback) │
 │  - History Drawer (3–5 riwayat terakhir)                 │
@@ -30,7 +30,7 @@ Extension menggunakan arsitektur **Chrome Extension Manifest V3** dengan dua kom
 
 ## 2. Tech Stack
 - **Build Tool:** Vite (dengan `@crxjs/vite-plugin` atau konfigurasi multi-entry Vite untuk MV3).
-- **UI Framework:** React 18+ & TypeScript.
+- **UI Framework:** React 18+ & JavaScript (`.js` / `.jsx`).
 - **Styling:** Tailwind CSS (lebar Popup standar `380px`–`400px`).
 - **AI SDK / HTTP:** `fetch` langsung ke endpoint REST Gemini (`generateContent` dengan `responseMimeType: "application/json"` dan `responseSchema`), agar bundle tetap ringan tanpa dependensi SDK besar.
 
