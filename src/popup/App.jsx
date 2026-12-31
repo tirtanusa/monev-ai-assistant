@@ -364,25 +364,6 @@ export default function App() {
         </div>
       </header>
 
-      <div
-        className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium ${
-          isMonevTab
-            ? 'border-hairline bg-accent-soft text-accent'
-            : 'border-warn-border bg-warn-soft text-warn-ink'
-        }`}
-      >
-        <span
-          className={`h-2 w-2 shrink-0 rounded-full ${
-            isMonevTab ? 'bg-accent' : 'bg-amber-500'
-          }`}
-        />
-        <span>
-          {isMonevTab
-            ? 'Terhubung ke halaman Monev'
-            : 'Buka halaman Monev untuk auto-fill, atau salin manual'}
-        </span>
-      </div>
-
       <form onSubmit={handleGenerate} className="space-y-3">
         <div>
           <span className="block text-xs font-medium text-ink">Jenis Kehadiran</span>
@@ -406,12 +387,9 @@ export default function App() {
         </div>
 
         <div>
-          <div className="flex items-center justify-between">
-            <label className="block text-xs font-medium text-ink">
-              {activeAttendanceMeta.inputLabel}
-            </label>
-            <span className="text-[10px] tabular-nums text-ink-muted">Min. 100 kar/kolom</span>
-          </div>
+          <label className="block text-xs font-medium text-ink">
+            {activeAttendanceMeta.inputLabel}
+          </label>
           <textarea
             rows={4}
             value={rawInput}
