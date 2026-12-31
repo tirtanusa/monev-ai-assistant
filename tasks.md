@@ -29,11 +29,11 @@ Daftar task pengembangan MVP v1.0 berdasarkan [PRD.md](./PRD.md), [DESIGN.md](./
 - [x] Kembalikan `{ ok: false, reason: 'FORM_NOT_FOUND' }` jika elemen form tidak ditemukan.
 
 ## Task 5: Popup UI (Onboarding, Setup, Generator, Fallback Copy & Riwayat)
-- [ ] Bangun UI Popup (`380px`–`400px`) menggunakan React + Tailwind CSS berbahasa Indonesia.
-- [ ] **Layar Welcome / Onboarding (First-Time User):** Pengantar singkat 3 langkah cara kerja, jaminan privasi lokal, aturan *human-in-the-loop* (tanpa auto-submit), dan panduan pengisian Role & Division sebelum masuk ke Setup.
-- [ ] **Halaman Setup / Settings:** Input Gemini API Key (toggle show/hide + link Google AI Studio), input Posisi (`role`) & Divisi (`division`) dengan *preset quick-select chips*, pilihan Gaya Bahasa (`Formal`, `Semi-Formal`, `Ringkas`), dan tombol **Simpan Pengaturan**.
-- [ ] **Halaman Utama (Generator):** Status bar deteksi tab `monev.maganghub.kemnaker.go.id`, textarea input singkat, tombol **Generate & Isi Form** dengan loading state, serta *Result / Fallback Card* dengan tombol **Copy** per field.
-- [ ] **Riwayat Lokal:** Drawer/panel untuk melihat 3–5 hasil generate terakhir dan menyalin ulang jika diperlukan.
+- [x] Bangun UI Popup (`380px`–`400px`) menggunakan React + Tailwind CSS berbahasa Indonesia.
+- [x] **Layar Welcome / Onboarding (First-Time User):** Pengantar singkat 3 langkah cara kerja, jaminan privasi lokal, aturan *human-in-the-loop* (tanpa auto-submit), dan panduan pengisian Role & Division sebelum masuk ke Setup.
+- [x] **Halaman Setup / Settings:** Input Gemini API Key (toggle show/hide + link Google AI Studio), input Posisi (`role`) & Divisi (`division`) dengan *preset quick-select chips*, pilihan Gaya Bahasa (`Formal`, `Semi-Formal`, `Ringkas`), dan tombol **Simpan Pengaturan**.
+- [x] **Halaman Utama (Generator):** Status bar deteksi tab `monev.maganghub.kemnaker.go.id`, textarea input singkat, tombol **Generate & Isi Form** dengan loading state, serta *Result / Fallback Card* dengan tombol **Copy** per field.
+- [x] **Riwayat Lokal:** Drawer/panel untuk melihat 3–5 hasil generate terakhir dan menyalin ulang jika diperlukan.
 
 ## Task 6: Verifikasi Akhir & Uji Coba Ekstensi
 - [ ] Jalankan `npm run build` dan pastikan zero bundler error.

@@ -1,12 +1,289 @@
+import { useEffect, useState } from 'react';
+import { History, Settings, Sparkles, Loader2 } from 'lucide-react';
+import {
+  appendRecentLog,
+  clearRecentLogs,
+  getStorageState,
+  markOnboardingSeen,
+  saveSettings,
+} from '../services/storage.js';
+import { generateMonevReport } from '../services/gemini.js';
+import { DEFAULT_PROFILE, MESSAGE_TYPES } from '../types/index.js';
+import { MONEV_HOST } from './constants.js';
+import OnboardingView from './components/OnboardingView.jsx';
+import SettingsView from './components/SettingsView.jsx';
+import ResultCard from './components/ResultCard.jsx';
+import HistoryDrawer from './components/HistoryDrawer.jsx';
+
 export default function App() {
+  const [loading, setLoading] = useState(true);
+  const [view, setView] = useState('generator');
+  const [apiKey, setApiKey] = useState('');
+  const [profile, setProfile] = useState(DEFAULT_PROFILE);
+  const [recentLogs, setRecentLogs] = useState([]);
+
+  const [activeTab, setActiveTab] = useState(/** @type {chrome.tabs.Tab | null} */ (null));
+  const [isMonevTab, setIsMonevTab] = useState(false);
+
+  const [rawInput, setRawInput] = useState('');
+  const [generating, setGenerating] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState(/** @type {import('../types/index.js').GeneratedReport | null} */ (null));
+  const [fillNotice, setFillNotice] = useState(null);
+
+  useEffect(() => {
+    async function init() {
+      try {
+        const [state, tabs] = await Promise.all([
+          getStorageState(),
+          chrome.tabs.query({ active: true, currentWindow: true }),
+        ]);
+
+        setApiKey(state.geminiApiKey);
+        setProfile(state.profile);
+        setRecentLogs(state.recentLogs);
+
+        const currentTab = tabs?.[0] || null;
+        setActiveTab(currentTab);
+        const onMonev = Boolean(currentTab?.url && currentTab.url.includes(MONEV_HOST));
+        setIsMonevTab(onMonev);
+
+        if (!state.geminiApiKey) {
+          setView(state.hasSeenOnboarding ? 'settings' : 'onboarding');
+        } else {
+          setView('generator');
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    init();
+  }, []);
+
+  async function handleStartOnboarding() {
+    await markOnboardingSeen();
+    setView('settings');
+  }
+
+  async function handleSaveSettings(data) {
+    await saveSettings({ ...data, hasSeenOnboarding: true });
+    setApiKey(data.geminiApiKey);
+    setProfile(data.profile);
+    setError('');
+    setView('generator');
+  }
+
+  async function handleGenerate(e) {
+    e.preventDefault();
+    setError('');
+    setFillNotice(null);
+
+    if (!rawInput.trim()) {
+      setError('Tuliskan poin singkat aktivitas Anda hari ini.');
+      return;
+    }
+
+    setGenerating(true);
+    try {
+      const generated = await generateMonevReport({
+        apiKey,
+        rawInput,
+        profile,
+        recentLogs,
+      });
+
+      setResult(generated);
+
+      const updatedLogs = await appendRecentLog({
+        rawInput: rawInput.trim(),
+        uraianAktivitas: generated.uraian_aktivitas,
+        pembelajaran: generated.pembelajaran,
+        kendala: generated.kendala,
+      });
+      setRecentLogs(updatedLogs);
+
+      if (isMonevTab && activeTab?.id) {
+        try {
+          const response = await chrome.tabs.sendMessage(activeTab.id, {
+            type: MESSAGE_TYPES.FILL_MONEV_FORM,
+            payload: generated,
+          });
+
+          if (response?.ok) {
+            setFillNotice({
+              type: 'success',
+              text: response.message || 'Form berhasil diisi! Silakan cek ulang dan klik Submit di halaman Monev.',
+            });
+          } else {
+            setFillNotice({
+              type: 'warning',
+              text: response?.message || 'Form tidak ditemukan di halaman ini. Gunakan tombol Copy manual di bawah.',
+            });
+          }
+        } catch {
+          setFillNotice({
+            type: 'warning',
+            text: 'Halaman Monev belum siap menerima pesan (coba refresh halaman), atau gunakan tombol Copy manual di bawah.',
+          });
+        }
+      } else {
+        setFillNotice({
+          type: 'warning',
+          text: 'Tab aktif bukan halaman Monev. Gunakan tombol Copy di bawah untuk menempel manual.',
+        });
+      }
+    } catch (err) {
+      setError(err?.message || 'Gagal menghasilkan laporan.');
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  function handleSelectHistoryLog(log) {
+    setResult({
+      uraian_aktivitas: log.uraianAktivitas,
+      pembelajaran: log.pembelajaran,
+      kendala: log.kendala,
+    });
+    setFillNotice({
+      type: 'warning',
+      text: `Menampilkan riwayat tanggal ${log.date}. Klik Copy pada tiap bagian jika ingin menyalin ulang.`,
+    });
+    setView('generator');
+  }
+
+  async function handleClearHistory() {
+    await clearRecentLogs();
+    setRecentLogs([]);
+  }
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[420px] items-center justify-center text-xs text-slate-500">
+        Memuat...
+      </div>
+    );
+  }
+
+  if (view === 'onboarding') {
+    return <OnboardingView onStart={handleStartOnboarding} />;
+  }
+
+  if (view === 'settings') {
+    return (
+      <SettingsView
+        initialApiKey={apiKey}
+        initialProfile={profile}
+        canGoBack={Boolean(apiKey)}
+        onBack={() => setView('generator')}
+        onSave={handleSaveSettings}
+      />
+    );
+  }
+
+  if (view === 'history') {
+    return (
+      <HistoryDrawer
+        logs={recentLogs}
+        onBack={() => setView('generator')}
+        onSelectLog={handleSelectHistoryLog}
+        onClear={handleClearHistory}
+      />
+    );
+  }
+
   return (
-    <main className="p-4">
-      <h1 className="text-base font-semibold text-slate-900">
-        Monev Maganghub AI Assistant
-      </h1>
-      <p className="mt-1 text-xs text-slate-600">
-        Siap dikembangkan (MVP v1.0).
-      </p>
-    </main>
+    <div className="flex flex-col gap-3 p-4">
+      <header className="flex items-center justify-between">
+        <div>
+          <h1 className="text-sm font-bold text-slate-900">Monev AI Assistant</h1>
+          <p className="text-[11px] text-slate-500">
+            {profile.role || 'Peserta Magang'}
+            {profile.division ? ` · ${profile.division}` : ''}
+          </p>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setView('history')}
+            className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-200/70 cursor-pointer"
+            title="Riwayat Terakhir"
+            aria-label="Riwayat Terakhir"
+          >
+            <History className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setView('settings')}
+            className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-200/70 cursor-pointer"
+            title="Pengaturan"
+            aria-label="Pengaturan"
+          >
+            <Settings className="h-4 w-4" />
+          </button>
+        </div>
+      </header>
+
+      <div
+        className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium ${
+          isMonevTab
+            ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+            : 'border-amber-200 bg-amber-50 text-amber-800'
+        }`}
+      >
+        <span
+          className={`h-2 w-2 shrink-0 rounded-full ${
+            isMonevTab ? 'bg-emerald-500' : 'bg-amber-500'
+          }`}
+        />
+        <span>
+          {isMonevTab
+            ? 'Siap mengisi form Monev otomatis'
+            : 'Buka halaman Monev untuk auto-fill, atau copy manual'}
+        </span>
+      </div>
+
+      <form onSubmit={handleGenerate} className="space-y-2.5">
+        <div>
+          <label className="block text-xs font-semibold text-slate-700">
+            Catatan Aktivitas Hari Ini
+          </label>
+          <textarea
+            rows={4}
+            value={rawInput}
+            onChange={(e) => setRawInput(e.target.value)}
+            placeholder="Misal: benerin bug login oauth, meeting sprint review, belajar docker compose"
+            className="mt-1 w-full resize-none rounded-xl border border-slate-300 bg-white p-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+          />
+        </div>
+
+        {error && (
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+            {error}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={generating}
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
+        >
+          {generating ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Menyusun Laporan...</span>
+            </>
+          ) : (
+            <>
+              <Sparkles className="h-4 w-4" />
+              <span>{isMonevTab ? 'Generate & Isi Form' : 'Generate Laporan'}</span>
+            </>
+          )}
+        </button>
+      </form>
+
+      {result && <ResultCard report={result} fillNotice={fillNotice} />}
+    </div>
   );
 }
